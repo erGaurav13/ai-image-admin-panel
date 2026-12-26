@@ -1,3 +1,4 @@
+import CategorySelect from '../categories/CategorySelect';
 import {useState} from 'react';
 import {Alert,Autocomplete,Box,Button,Card,Checkbox,FormControlLabel,LinearProgress,Stack,TextField,Typography} from '@mui/material';
 import {AutoAwesomeOutlined} from '@mui/icons-material';
@@ -7,8 +8,8 @@ import {readImage} from './catalogFields';
 import {payload,toForm} from './workspaceFields';
 import {errorText} from '../../api/baseApi';
 
-export default function CatalogTrendGenerator({kind,categories,names,disabled,onBusy,onUse,onSaved}) {
-  const [region,setRegion]=useState('Global'),[niche,setNiche]=useState(''),[category,setCategory]=useState(''),[count,setCount]=useState(1),[reference,setReference]=useState(''),[autoSave,setAutoSave]=useState(false),[items,setItems]=useState([]),[saved,setSaved]=useState({}),[notice,setNotice]=useState(null),[working,setWorking]=useState(false);
+export default function CatalogTrendGenerator({kind,names,disabled,onBusy,onUse,onSaved}) {
+  const [region,setRegion]=useState('Global'),[niche,setNiche]=useState(''),[categoryId,setCategoryId]=useState(null),[count,setCount]=useState(1),[reference,setReference]=useState(''),[autoSave,setAutoSave]=useState(false),[items,setItems]=useState([]),[saved,setSaved]=useState({}),[notice,setNotice]=useState(null),[working,setWorking]=useState(false);
   const [generate]=useGenerateTrendMutation(),[create]=useCreateItemMutation();
   const busy=disabled||working;
   const mark=v=>{setWorking(v);onBusy(v);};
@@ -16,6 +17,7 @@ export default function CatalogTrendGenerator({kind,categories,names,disabled,on
     const errors=[];let successes=0;
     for(const i of indices){
       try{
+        if(!rows[i].categoryId)throw Error('Generated item has no master category.');
         await create({kind,body:payload(toForm(rows[i],kind),kind)}).unwrap();
         setSaved(old=>({...old,[i]:true}));successes++;
       }catch(error){errors.push((rows[i].name||'Item '+(i+1))+': '+errorText(error));}
@@ -27,7 +29,7 @@ export default function CatalogTrendGenerator({kind,categories,names,disabled,on
     if(!window.confirm('Generate '+count+' live Vertex AI concepts with thumbnails? '+(autoSave?'Successful results will be saved to MongoDB automatically. ':'')+'This may incur charges.'))return;
     mark(true);setNotice(null);setItems([]);setSaved({});
     try{
-      const result=await generate({kind:kind==='poses'?'pose':'style',region:region.trim()||'Global',niche:niche.trim()||'general',category:category.trim(),count,referenceImage:reference,autoGenerateThumb:true,existingNames:names}).unwrap();
+      const result=await generate({kind:kind==='poses'?'pose':'style',region:region.trim()||'Global',niche:niche.trim()||'general',...(categoryId?{categoryId}:{}),count,referenceImage:reference,autoGenerateThumb:true,existingNames:names}).unwrap();
       if(!result?.success)throw Error(result?.message||'Trend generation failed.');
       const rows=(result.items||[result.data]).filter(Boolean);
       if(!rows.length)throw Error('No generated items returned.');
@@ -48,7 +50,7 @@ export default function CatalogTrendGenerator({kind,categories,names,disabled,on
       <Stack direction="row" alignItems="center" gap={.75}><AutoAwesomeOutlined color="secondary" fontSize="small"/><Typography fontWeight={700} variant="body2">AI Unique Generator</Typography></Stack>
       <Typography variant="caption" color="text.secondary">Vertex AI concepts · duplicate suggestions avoided using loaded names. Not live market research.</Typography>
       <Box sx={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:1}}><TextField label="Region" value={region} disabled={busy} onChange={e=>setRegion(e.target.value)}/><TextField label="Niche (optional)" value={niche} disabled={busy} onChange={e=>setNiche(e.target.value)}/></Box>
-      <Stack direction="row" gap={1} alignItems="center"><Autocomplete freeSolo options={categories} inputValue={category} onInputChange={(_,v)=>setCategory(v)} disabled={busy} sx={{flex:1,minWidth:0}} renderInput={params=><TextField {...params} label="Category (auto if empty)"/>}/><Stack direction="row" alignItems="center"><Button size="small" disabled={busy||count<=1} onClick={()=>setCount(x=>x-1)} sx={{minWidth:30}}>−</Button><Typography aria-label="Generation count">{count}</Typography><Button size="small" disabled={busy||count>=10} onClick={()=>setCount(x=>x+1)} sx={{minWidth:30}}>+</Button></Stack></Stack>
+      <Stack direction="row" gap={1} alignItems="center"><CategorySelect value={categoryId} onChange={row=>setCategoryId(row?.id??null)} required={false} label="Category (auto if empty)" disabled={busy} sx={{flex:1,minWidth:0}}/><Stack direction="row" alignItems="center"><Button size="small" disabled={busy||count<=1} onClick={()=>setCount(x=>x-1)} sx={{minWidth:30}}>−</Button><Typography aria-label="Generation count">{count}</Typography><Button size="small" disabled={busy||count>=10} onClick={()=>setCount(x=>x+1)} sx={{minWidth:30}}>+</Button></Stack></Stack>
       <Stack direction="row" gap={1}><Button component="label" size="small" variant="outlined" disabled={busy}>From reference image (optional)<input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={upload}/></Button>{reference&&<Button size="small" disabled={busy} onClick={()=>setReference('')}>Clear</Button>}</Stack>
       {reference&&<Box component="img" src={reference} alt="Reference" sx={{width:58,height:58,objectFit:'cover',borderRadius:1}}/>}
       <Stack direction={{xs:'column',sm:'row'}} alignItems={{sm:'center'}} gap={.5}><Button variant="contained" size="small" disabled={busy} onClick={run} sx={{flex:1}}>Auto-create trending</Button><FormControlLabel label="Auto-save" control={<Checkbox size="small" checked={autoSave} disabled={busy} onChange={e=>setAutoSave(e.target.checked)}/>}/></Stack>

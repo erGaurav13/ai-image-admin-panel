@@ -44,3 +44,8 @@ test('combined catalog filters styles, trending, poses and search independently'
   assert.deepEqual(rows.filter(r=>matches(r,'poses','profile')).map(r=>r.name),['Editorial']);
   assert.equal(rows.filter(r=>matches(r,'all','')).length,3);
 });
+
+test('catalog payload preserves numeric category reference',()=>{
+ const form=toForm({name:'Test',category:'Portrait',categoryId:42,prompt:'A portrait',thumbnail:'https://example.com/a.webp'},'styles');
+ assert.equal(payload(form,'styles').categoryId,42);
+});

@@ -1,3 +1,5 @@
+import CategorySelect from '../categories/CategorySelect';
+import {categorySelection} from '../categories/categoryFields';
 import {useRef,useState} from 'react';
 import {Accordion,AccordionDetails,AccordionSummary,Alert,Autocomplete,Box,Button,Card,CardContent,Chip,Dialog,DialogActions,DialogContent,DialogTitle,FormControlLabel,LinearProgress,MenuItem,Slider,Stack,Switch,TextField,ToggleButton,ToggleButtonGroup,Typography} from '@mui/material';
 import {AutoAwesomeOutlined,ExpandMore,ImageOutlined,UploadOutlined} from '@mui/icons-material';
@@ -48,7 +50,6 @@ export default function CatalogWorkspace({initialKind='styles'}) {
   const styleRows=styles.currentData?.rows||[],poseRows=poses.currentData?.rows||[];
   const all=[...styleRows.map(x=>({...x,kind:'styles'})),...poseRows.map(x=>({...x,kind:'poses'}))];
   const visible=all.filter(x=>matches(x,filter,search));
-  const categories=[...new Set(all.map(x=>x.category).filter(Boolean))].sort();
   const key=promptKey(kind),composed=compose(form,kind);
   const set=(k,v)=>setForm(f=>({...f,[k]:v}));
   const notify=(severity,text)=>setNotice({severity,text});
@@ -57,6 +58,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
   async function save(e) {
     e.preventDefault();setNotice(null);
     try {
+      if(!form.categoryId)throw Error('Select a Category Master record.');
       const body=payload(form,kind);
       await (form.id?update({kind,id:form.id,body}):create({kind,body})).unwrap();
       const msg=title(kind)+(form.id?' updated.':' saved to catalog.');
@@ -109,12 +111,12 @@ export default function CatalogWorkspace({initialKind='styles'}) {
         <ToggleButtonGroup fullWidth exclusive size="small" color="primary" value={kind} disabled={busy} onChange={(_,v)=>{if(v&&v!==kind&&(!form.id&&!form.name&&!form[key]||window.confirm('Switch type and clear the current editor?')))reset(v);}}>
           <ToggleButton value="styles">Style</ToggleButton><ToggleButton value="poses">Pose</ToggleButton>
         </ToggleButtonGroup>
-        <CatalogTrendGenerator key={kind} kind={kind} categories={categories} names={(kind==='styles'?styleRows:poseRows).map(x=>x.name)} disabled={busy&&!trendBusy} onBusy={setTrendBusy} onUse={row=>open(row,kind)} onSaved={()=>{if(kind==='styles')setStylePage(1);else setPosePage(1);}}/>
+        <CatalogTrendGenerator key={kind} kind={kind} names={(kind==='styles'?styleRows:poseRows).map(x=>x.name)} disabled={busy&&!trendBusy} onBusy={setTrendBusy} onUse={row=>open(row,kind)} onSaved={()=>{if(kind==='styles')setStylePage(1);else setPosePage(1);}}/>
         <Typography variant="h6">{form.id?'Edit '+title(kind):'Create '+title(kind)}</Typography>
         {notice&&<Alert severity={notice.severity} onClose={()=>setNotice(null)}>{notice.text}</Alert>}
         <Box component="form" onSubmit={save}>
           <Stack gap={1.5} component="fieldset" disabled={busy} sx={{border:0,p:0,m:0,minWidth:0}}>
-            <Box sx={grid}>{field('name','Display name',{required:true,inputProps:{maxLength:300}})}{choice('category','Category',categories)}</Box>
+            <Box sx={grid}>{field('name','Display name',{required:true,inputProps:{maxLength:300}})}<CategorySelect value={form.categoryId} name={form.category} disabled={busy} allowInactive={Boolean(form.id)} onChange={row=>setForm(old=>({...old,...categorySelection(row)}))}/></Box>
             {field(key,kind==='poses'?'Pose description':'Base prompt',{required:true,multiline:true,minRows:3,helperText:String(form[key]||'').length+' characters'})}
             {field('negativePrompt','Negative prompt (avoid)',{placeholder:'Blurry, watermark, distorted face'})}
             <Section title="Creative Direction (Lighting, Lens, Mood, Quality)" expanded>
