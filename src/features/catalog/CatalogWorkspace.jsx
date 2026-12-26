@@ -1,3 +1,5 @@
+import CatalogActivation from './CatalogActivation';
+import {isVisible,matchesActivation} from './catalogVisibility';
 import CategorySelect from '../categories/CategorySelect';
 import {categorySelection} from '../categories/categoryFields';
 import {useRef,useState} from 'react';
@@ -41,7 +43,7 @@ function Pager({name,query,page,setPage}) {
 export default function CatalogWorkspace({initialKind='styles'}) {
   const [kind,setKind]=useState(initialKind),[form,setForm]=useState(()=>toForm({},initialKind));
   const [stylePage,setStylePage]=useState(1),[posePage,setPosePage]=useState(1);
-  const [filter,setFilter]=useState('all'),[search,setSearch]=useState(''),[notice,setNotice]=useState(null),[deleting,setDeleting]=useState(null),[fileBusy,setFileBusy]=useState(false),[trendBusy,setTrendBusy]=useState(false);
+  const [filter,setFilter]=useState('all'),[activationFilter,setActivationFilter]=useState('all'),[search,setSearch]=useState(''),[notice,setNotice]=useState(null),[deleting,setDeleting]=useState(null),[fileBusy,setFileBusy]=useState(false),[trendBusy,setTrendBusy]=useState(false);
   const editor=useRef(null);
   const styles=useGetCatalogQuery({kind:'styles',page:stylePage,limit:batchSize});
   const poses=useGetCatalogQuery({kind:'poses',page:posePage,limit:batchSize});
@@ -49,7 +51,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
   const busy=c.isLoading||u.isLoading||d.isLoading||t.isLoading||fileBusy||trendBusy;
   const styleRows=styles.currentData?.rows||[],poseRows=poses.currentData?.rows||[];
   const all=[...styleRows.map(x=>({...x,kind:'styles'})),...poseRows.map(x=>({...x,kind:'poses'}))];
-  const visible=all.filter(x=>matches(x,filter,search));
+  const visible=all.filter(x=>matches(x,filter,search)&&matchesActivation(x,activationFilter));
   const key=promptKey(kind),composed=compose(form,kind);
   const set=(k,v)=>setForm(f=>({...f,[k]:v}));
   const notify=(severity,text)=>setNotice({severity,text});
@@ -64,6 +66,14 @@ export default function CatalogWorkspace({initialKind='styles'}) {
       const msg=title(kind)+(form.id?' updated.':' saved to catalog.');
       if(!form.id){if(kind==='styles')setStylePage(1);else setPosePage(1);}
       reset();notify('success',msg);
+    }catch(error){notify('error',errorText(error));}
+  }
+  async function changeActivation(row,active){
+    setNotice(null);
+    try{
+      await update({kind:row.kind,id:row.id,body:{active}}).unwrap();
+      if(kind===row.kind)setForm(old=>old.id===row.id?{...old,active}:old);
+      notify('success',row.name+(active===1?' activated.':' deactivated.')+(active===1&&Number(row.categoryActive)!==1?' It remains hidden while its category is inactive.':''));
     }catch(error){notify('error',errorText(error));}
   }
   async function upload(e){
@@ -102,7 +112,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
         ['Home Styles',styleRows.filter(x=>!Number(x.is_trending)).length,styles.currentData],
         ['3D / Trending',styleRows.filter(x=>Number(x.is_trending)).length,styles.currentData],
         ['Poses',poses.currentData?.count,poses.currentData],
-        ['Active / Visible',all.filter(x=>Number(x.active??1)).length,styles.currentData&&poses.currentData]
+        ['Active / Visible',all.filter(isVisible).length,styles.currentData&&poses.currentData]
       ].map(([label,count,ready])=><Card key={label}><CardContent sx={{p:1.5,'&:last-child':{pb:1.5}}}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography variant="h5" color="secondary.light">{ready?count:'—'}</Typography></CardContent></Card>)}
     </Box>
     {partial&&<Typography variant="caption" color="text.secondary" display="block" mb={1}>Home, trending and active counts reflect the loaded batches; pose total is server-wide.</Typography>}
@@ -117,6 +127,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
         <Box component="form" onSubmit={save}>
           <Stack gap={1.5} component="fieldset" disabled={busy} sx={{border:0,p:0,m:0,minWidth:0}}>
             <Box sx={grid}>{field('name','Display name',{required:true,inputProps:{maxLength:300}})}<CategorySelect value={form.categoryId} name={form.category} disabled={busy} allowInactive={Boolean(form.id)} onChange={row=>setForm(old=>({...old,...categorySelection(row)}))}/></Box>
+            <FormControlLabel label={Number(form.active)===1?'Active — available in active categories':'Inactive — hidden from app'} control={<Switch color="success" checked={Number(form.active)===1} disabled={busy} onChange={e=>set('active',Number(e.target.checked))}/>}/>
             {field(key,kind==='poses'?'Pose description':'Base prompt',{required:true,multiline:true,minRows:3,helperText:String(form[key]||'').length+' characters'})}
             {field('negativePrompt','Negative prompt (avoid)',{placeholder:'Blurry, watermark, distorted face'})}
             <Section title="Creative Direction (Lighting, Lens, Mood, Quality)" expanded>
@@ -139,7 +150,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
                 <TextField select label="Status" value={form.status} onChange={e=>set('status',e.target.value)}>{['published','draft','archived'].map(x=><MenuItem key={x} value={x}>{x}</MenuItem>)}</TextField>
               </Box>
               <TextField label="Tags (comma separated)" value={form.tags.join(',')} onChange={e=>set('tags',e.target.value.split(','))}/>
-              <Stack direction="row" flexWrap="wrap">{flag('active','Visible in app',true)}{flag('is_pro','Premium only (PRO)',true)}</Stack>
+              <Stack direction="row" flexWrap="wrap">{flag('is_pro','Premium only (PRO)',true)}</Stack>
             </Section>
             {field('thumbnail','Thumbnail URL or uploaded image',{required:true,placeholder:'Paste a URL, upload or generate'})}
             <Stack direction={{xs:'column',sm:'row'}} gap={1}>
@@ -156,9 +167,10 @@ export default function CatalogWorkspace({initialKind='styles'}) {
       <Card sx={{minWidth:0}}><CardContent><Stack gap={2}>
         <Typography variant="h6">Catalog</Typography>
         <ToggleButtonGroup exclusive value={filter} onChange={(_,v)=>v&&setFilter(v)} size="small" color="primary" sx={{flexWrap:'wrap'}}><ToggleButton value="all">All</ToggleButton><ToggleButton value="home">Styles</ToggleButton><ToggleButton value="trending">3D</ToggleButton><ToggleButton value="poses">Poses</ToggleButton></ToggleButtonGroup>
+        <ToggleButtonGroup exclusive value={activationFilter} onChange={(_,v)=>v&&setActivationFilter(v)} size="small" sx={{flexWrap:'wrap'}}><ToggleButton value="all">All statuses</ToggleButton><ToggleButton value="active">Active</ToggleButton><ToggleButton value="inactive">Inactive</ToggleButton></ToggleButtonGroup>
         <TextField label="Search name, category, tag or prompt" value={search} onChange={e=>setSearch(e.target.value)}/>
         <QueryState query={styles}/><QueryState query={poses}/>
-        {notice?.severity==='success'&&<Alert severity="success">{notice.text}</Alert>}
+        {notice&&<Alert severity={notice.severity} onClose={()=>setNotice(null)}>{notice.text}</Alert>}
         <Stack direction="row" alignItems="center" justifyContent="space-between"><Typography variant="caption" color="text.secondary">{visible.length} matching loaded items</Typography><Button size="small" disabled={!visible.length} onClick={()=>downloadJson(visible,'catalog-batch.json')}>Export batch</Button></Stack>
         {partial&&<Typography variant="caption" color="text.secondary">Search and filters apply to the loaded batches. Use the batch controls below to browse more.</Typography>}
         {!visible.length&&!styles.isFetching&&!poses.isFetching&&<Alert severity="info">No matching catalog items in these batches.</Alert>}
@@ -166,8 +178,9 @@ export default function CatalogWorkspace({initialKind='styles'}) {
           {visible.map(row=><Card key={row.kind+'-'+row.id} sx={{overflow:'hidden'}}>
             {row.thumbnail?<Box component="img" src={row.thumbnail} alt={row.name} loading="lazy" sx={{...imageBox,borderRadius:0}}/>:<Box sx={{...imageBox,display:'grid',placeItems:'center',bgcolor:'action.hover'}}><ImageOutlined/></Box>}
             <CardContent sx={{p:1.25,'&:last-child':{pb:1.25}}}><Stack gap={.75}>
-              <Stack direction="row" gap={.5} flexWrap="wrap"><Chip size="small" label={row.kind==='poses'?'Pose':Number(row.is_trending)?'3D':'Style'}/>{!!Number(row.is_pro)&&<Chip size="small" color="secondary" label="PRO"/>}<Chip size="small" color={Number(row.active??1)?'success':'default'} label={Number(row.active??1)?'Active':'Hidden'} variant="outlined"/></Stack>
+              <Stack direction="row" gap={.5} flexWrap="wrap"><Chip size="small" label={row.kind==='poses'?'Pose':Number(row.is_trending)?'3D':'Style'}/>{!!Number(row.is_pro)&&<Chip size="small" color="secondary" label="PRO"/>}</Stack>
               <Typography fontWeight={700} sx={{overflowWrap:'anywhere'}}>{row.name}</Typography><Typography variant="caption" color="text.secondary">{row.category} · {row.status||'published'}</Typography>
+              <CatalogActivation row={row} disabled={busy||styles.isFetching||poses.isFetching} onChange={active=>changeActivation(row,active)}/>
               <Stack direction="row" gap={.25} flexWrap="wrap"><Button size="small" disabled={busy} onClick={()=>open(row)}>Edit</Button><Button size="small" disabled={busy} onClick={()=>open({...row,id:undefined,name:row.name+' copy'})}>Duplicate</Button><Button size="small" color="error" disabled={busy} onClick={()=>{setNotice(null);setDeleting(row);}}>Delete</Button></Stack>
             </Stack></CardContent>
           </Card>)}

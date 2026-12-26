@@ -49,3 +49,17 @@ test('catalog payload preserves numeric category reference',()=>{
  const form=toForm({name:'Test',category:'Portrait',categoryId:42,prompt:'A portrait',thumbnail:'https://example.com/a.webp'},'styles');
  assert.equal(payload(form,'styles').categoryId,42);
 });
+
+import {isActive,isVisible,nextActivation,matchesActivation} from '../src/features/catalog/catalogVisibility.js';
+test('individual activation and category visibility are independent',()=>{
+ const row={active:1,categoryActive:0};
+ assert.equal(isActive(row),true);
+ assert.equal(isVisible(row),false);
+ assert.equal(nextActivation(row),0);
+ assert.equal(isVisible({...row,categoryActive:1}),true);
+ assert.equal(isVisible({active:0,categoryActive:1}),false);
+ assert.equal(nextActivation({active:0}),1);
+ assert.equal(matchesActivation(row,'active'),true);
+ assert.equal(matchesActivation({active:0},'inactive'),true);
+ assert.equal(matchesActivation({active:0},'all'),true);
+});
