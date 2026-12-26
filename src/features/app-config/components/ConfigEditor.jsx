@@ -50,7 +50,7 @@ export default function ConfigEditor({initial,query,onNotice}){
    {section==='credits'&&<>
     {toggle('credits','freeEnabled','Free credits enabled','Paid credits remain available. Device ceilings apply immediately to subsequent free debits.')}
     <Box sx={grid}>{FIELDS.credits.map(f=>numberField('credits',f))}</Box>
-    <Alert severity="info">Reset: midnight UTC. Existing per-user overrides remain. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits and automatic refunds await verified reward and credit-ledger workflows.</Alert>
+    <Alert severity="info">Reset: midnight UTC. Existing per-user overrides remain. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits and ledger-managed confirmed-failure refunds await verified reward and credit-ledger workflows.</Alert>
    </>}
    {section==='generation'&&<>
     <Box sx={grid}>{FIELDS.generation.map(f=>numberField('generation',f))}</Box>

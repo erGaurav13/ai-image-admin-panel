@@ -42,16 +42,16 @@ export default function UserAnalyticsPage(){
         </Box>
         {section('Retention · exact-day return',<MetricCards items={data.retention.map(r=>({label:'Day '+r.day,value:percent(r.percent),note:r.eligible?number(r.returned)+' of '+number(r.eligible)+' eligible accounts returned':'No completed tracked cohort yet'}))}/>)}
         {section('Image generation · selected window',<MetricCards items={[
-          metric('Charged requests',u.charged),metric('Successful image responses',u.succeeded),metric('Failed charged requests',u.failed),{label:'Success rate',value:percent(u.successRate),note:'Successful / charged'},metric('Free credit debits',u.freeDebits),metric('Paid credit debits',u.paidDebits)
+          metric('Gross reserved / charged requests',u.charged),metric('Successful image responses',u.succeeded),metric('Failed charged requests',u.failed),{label:'Success rate',value:percent(u.successRate),note:'Successful / charged'},metric('Gross free credit units',u.freeDebits),metric('Gross paid credit units',u.paidDebits)
         ]}/>)}
         <TrendChart title="Generation outcomes" rows={data.series} series={[{key:'charged',label:'Charged'},{key:'succeeded',label:'Successful'},{key:'failed',label:'Failed'}]}/>
         <Card><CardContent><Stack gap={1}>
           <Typography variant="h6">Generation by feature</Typography>
           <TableContainer><Table size="small" aria-label="Generation by feature" sx={{minWidth:360}}><TableHead><TableRow>{['Feature','Charged','Success','Failed'].map(label=><TableCell key={label}>{label}</TableCell>)}</TableRow></TableHead><TableBody>{u.features.map(row=><TableRow key={row.feature}><TableCell>{featureLabels[row.feature]||row.feature}</TableCell><TableCell>{number(row.charged)}</TableCell><TableCell>{number(row.succeeded)}</TableCell><TableCell>{number(row.failed)}</TableCell></TableRow>)}</TableBody></Table></TableContainer>
-          <Typography variant="caption" color="text.secondary">Charged requests include failed validation or disconnects after debit; optional storage failure does not change an image response success.</Typography>
+          <Typography variant="caption" color="text.secondary">These are gross activity counters, including refunded or reviewed reservations after ledger activation. Use the Credit Ledger for net accounting. Optional storage failure does not change an image response success.</Typography>
         </Stack></CardContent></Card>
         {section('Credits · all-time records',<MetricCards items={[
-          metric('Lifetime free debits',u.lifetimeFreeDebits,'Existing historical counters'),metric('Lifetime paid debits',u.lifetimePaidDebits),metric('Remaining paid credits',u.remainingPaidCredits),metric('Remaining daily paid credits',u.remainingDailyPaidCredits)
+          metric('Lifetime free debits',u.lifetimeFreeDebits,'Historical counters; settled units after ledger activation'),metric('Lifetime paid debits',u.lifetimePaidDebits,'Historical counters; settled units after ledger activation'),metric('Remaining paid credits',u.remainingPaidCredits),metric('Remaining daily paid credits',u.remainingDailyPaidCredits)
         ]}/>)}
         {section('User media · current metadata',<MetricCards items={[
           metric('Ready user images',storage.readyImages),metric('Temporary uploads',storage.uploads),metric('Saved outputs',storage.savedOutputs),{label:'Published media size',value:bytes(storage.bytes),note:'Unexpired READY records · not billed R2 storage'}

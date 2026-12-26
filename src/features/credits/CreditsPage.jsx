@@ -1,2 +1,42 @@
-import {useState} from 'react';import {Alert,Button,Card,CardContent,Stack,TextField} from '@mui/material';import {useGetCreditsQuery,useSaveCreditMutation} from './creditsApi';import PageHeader from '../../components/common/PageHeader';import QueryState from '../../components/common/QueryState';import ServerPages from '../../components/common/ServerPages';import DataTable from '../../components/table/DataTable';import {errorText} from '../../api/baseApi';
-const columns=[{accessorKey:'id',header:'Record ID'},{accessorKey:'userId',header:'Numeric user ID'},{accessorKey:'credit',header:'Image credit'},{accessorKey:'active',header:'Active'}];export default function CreditsPage(){const [page,setPage]=useState(1),q=useGetCreditsQuery({page});const [save,m]=useSaveCreditMutation(),[id,setId]=useState(''),[credit,setCredit]=useState(''),[notice,setNotice]=useState(null);async function submit(e){e.preventDefault();if(!window.confirm('Set the image credit record for this user?'))return;try{await save({id:Number(id),credit:Number(credit)}).unwrap();setNotice({severity:'success',text:'Image credit saved.'});}catch(e){setNotice({severity:'error',text:errorText(e)});}}return <><PageHeader title="Image credits" subtitle="Manage the separate image credit collection (not the user subscription balance)."/><Card sx={{mb:2}}><CardContent><Stack component="form" gap={2} onSubmit={submit}>{notice&&<Alert severity={notice.severity}>{notice.text}</Alert>}<TextField required label="Numeric user ID" type="number" inputProps={{min:1,step:1}} value={id} onChange={e=>setId(e.target.value)}/><TextField required label="Image credit" type="number" inputProps={{min:0,max:1000000,step:1}} value={credit} onChange={e=>setCredit(e.target.value)}/><Button variant="contained" type="submit" disabled={m.isLoading}>Save credit</Button></Stack></CardContent></Card><QueryState query={q}/>{q.data&&<><DataTable columns={columns} data={q.data.rows} renderRowActions={({row})=><Button onClick={()=>{setId(row.original.userId);setCredit(row.original.credit);}}>Edit</Button>}/><ServerPages query={q} page={page} setPage={setPage}/></>}</>}
+import {useState,useRef} from 'react';
+import {Link} from 'react-router-dom';
+import {Alert,Button,Card,CardContent,Stack,TextField,Typography} from '@mui/material';
+import {useGetCreditsQuery,useSaveCreditMutation} from './creditsApi';
+import PageHeader from '../../components/common/PageHeader';
+import QueryState from '../../components/common/QueryState';
+import ServerPages from '../../components/common/ServerPages';
+import DataTable from '../../components/table/DataTable';
+import {errorText} from '../../api/baseApi';
+import {attemptFor} from '../credit-ledger/utils/ledgerFields';
+
+const columns=[{accessorKey:'id',header:'Record ID'},{accessorKey:'userId',header:'Numeric user ID'},{accessorKey:'credit',header:'Daily allowance'},{accessorKey:'active',header:'Active'}];
+export default function CreditsPage(){
+ const [page,setPage]=useState(1),q=useGetCreditsQuery({page});
+ const [save,m]=useSaveCreditMutation(),[id,setId]=useState(''),[credit,setCredit]=useState(''),[reason,setReason]=useState(''),[notice,setNotice]=useState(null);
+ const attempt=useRef(null);
+ async function submit(e){
+  e.preventDefault();if(m.isLoading)return;
+  try{
+   const payload={id:Number(id),credit:Number(credit),reason:reason.trim()};
+   if(!Number.isSafeInteger(payload.id)||payload.id<1||credit===''||!Number.isSafeInteger(payload.credit)||payload.credit<0||payload.credit>1000000||payload.reason.length<3)throw Error('Enter a valid user ID, allowance and reason.');
+   if(attempt.current&&attempt.current.signature!==JSON.stringify(payload)&&!window.confirm('The previous request might have committed. Check the ledger before changing the request. Continue?'))return;
+   if(!window.confirm('Set this account’s daily allowance? Changes apply at the next reset, subject to the device cap.'))return;
+   attempt.current=attemptFor(attempt.current,payload);
+   await save({...payload,requestId:attempt.current.requestId}).unwrap();
+   attempt.current=null;setReason('');setNotice({severity:'success',text:'Daily allowance saved.'});
+  }catch(e){setNotice({severity:'error',text:errorText(e)});}
+ }
+ return <>
+  <PageHeader title="Daily credit allowances" subtitle="Per-user override of the UTC free-credit grant, not a paid credit balance." action={<Button component={Link} to="/credits/ledger" variant="outlined">Credit ledger</Button>}/>
+  <Card sx={{mb:2}}><CardContent><Stack component="form" gap={2} onSubmit={submit}>
+   <Alert severity="info">For authenticated accounts, an active override takes effect on the next UTC daily reset, subject to the shared device cap. Use the credit ledger to adjust permanent paid credits.</Alert>
+   {notice&&<Alert severity={notice.severity}>{notice.text}</Alert>}
+   <TextField required label="Numeric user ID" type="number" inputProps={{min:1,step:1}} value={id} disabled={m.isLoading} onChange={e=>setId(e.target.value)}/>
+   <TextField required label="Daily allowance" type="number" inputProps={{min:0,max:1000000,step:1}} value={credit} disabled={m.isLoading} onChange={e=>setCredit(e.target.value)}/>
+   <TextField required label="Adjustment reason" value={reason} inputProps={{minLength:3,maxLength:300}} disabled={m.isLoading} onChange={e=>setReason(e.target.value)}/>
+   {attempt.current&&notice?.severity==='error'&&<Typography variant="caption">Retry the same values to reuse request ID {attempt.current.requestId}. Verify the ledger before changing values.</Typography>}
+   <Button variant="contained" type="submit" disabled={m.isLoading}>{m.isLoading?'Saving…':'Save allowance'}</Button>
+  </Stack></CardContent></Card>
+  <QueryState query={q}/>{q.data&&<><DataTable columns={columns} data={q.data.rows} renderRowActions={({row})=><Button disabled={m.isLoading} onClick={()=>{setId(row.original.userId);setCredit(row.original.credit);}}>Edit</Button>}/><ServerPages query={q} page={page} setPage={setPage}/></>}
+ </>;
+}
