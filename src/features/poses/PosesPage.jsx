@@ -1,1 +1,2 @@
-import CatalogPage from '../catalog/CatalogPage';export default function PosesPage(){return <CatalogPage kind="poses"/>}
+import CatalogWorkspace from '../catalog/CatalogWorkspace';
+export default function PosesPage(){return <CatalogWorkspace initialKind="poses"/>;}
