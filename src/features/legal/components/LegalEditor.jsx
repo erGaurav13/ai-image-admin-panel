@@ -26,7 +26,7 @@ export default function LegalEditor({initial,query,onLock,onNotice}){
   async function refresh(){
     if(busy)return;
     if(dirty&&!window.confirm('Discard unsaved changes and load the latest version?'))return;
-    setRefreshing(true);onLock(true);setError('');
+    setRefreshing(true);onLock(true,true);setError('');
     try{const next=await query.refetch().unwrap();sync(next);}
     catch(e){setError(errorText(e));onLock(dirty);}
     finally{setRefreshing(false);}
@@ -36,14 +36,14 @@ export default function LegalEditor({initial,query,onLock,onNotice}){
     setError('');
     try{
       const body=draftPayload(form,doc.revision,doc.acceptanceAllowed);
-      onLock(true);
+      onLock(true,true);
       sync(await saveDraft({slug:doc.slug,...body}).unwrap());
       onNotice('success','Draft saved. Public content is unchanged.');
     }catch(e){setError(errorText(e));onLock(dirty);}
   }
   async function publishNow(){
     if(busy||dirty||!doc.hasDraft)return;
-    setError('');onLock(true);
+    setError('');onLock(true,true);
     try{
       sync(await publish({slug:doc.slug,revision:doc.revision}).unwrap());
       setConfirm(false);onNotice('success','Document published. Public page is now updated.');

@@ -7,12 +7,12 @@ import {useListLegalQuery,useGetLegalQuery} from '../api/legalApi';
 import LegalEditor from '../components/LegalEditor';
 
 export default function LegalPage(){
-  const [selected,setSelected]=useState('privacy-policy'),[locked,setLocked]=useState(false),[notice,setNotice]=useState(null);
+  const [selected,setSelected]=useState('privacy-policy'),[locked,setLocked]=useState(false),[working,setWorking]=useState(false),[notice,setNotice]=useState(null);
   const list=useListLegalQuery(undefined,{refetchOnMountOrArgChange:true});
   const detail=useGetLegalQuery(selected,{refetchOnMountOrArgChange:true});
   const docs=list.currentData||[];
   function select(slug){
-    if(slug===selected)return;
+    if(slug===selected||working)return;
     if(locked&&!window.confirm('Leave this document? Unsaved edits may be lost.'))return;
     setLocked(false);setSelected(slug);
   }
@@ -25,7 +25,7 @@ export default function LegalPage(){
       {list.isFetching&&<LinearProgress/>}
       {docs.length>0&&<Box sx={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 190px),1fr))',gap:1.25}}>
         {docs.map(doc=><Card key={doc.slug} sx={{borderColor:doc.slug===selected?'primary.main':'divider',minWidth:0}}>
-          <Button fullWidth type="button" onClick={()=>select(doc.slug)} aria-pressed={doc.slug===selected} sx={{p:0,textAlign:'left',justifyContent:'flex-start',color:'text.primary',height:'100%',alignItems:'stretch'}}>
+          <Button fullWidth type="button" onClick={()=>select(doc.slug)} disabled={working} aria-pressed={doc.slug===selected} sx={{p:0,textAlign:'left',justifyContent:'flex-start',color:'text.primary',height:'100%',alignItems:'stretch'}}>
             <CardContent sx={{width:'100%',minWidth:0}}><Stack gap={.75}>
               <PolicyOutlined color={doc.slug===selected?'primary':'disabled'}/>
               <Typography fontWeight={650} variant="body2" sx={{overflowWrap:'anywhere'}}>{doc.title}</Typography>
@@ -39,7 +39,7 @@ export default function LegalPage(){
       </Box>}
       {detail.isFetching&&!detail.currentData&&<LinearProgress/>}
       {detail.isError&&!detail.currentData&&<Alert severity="error" action={<Button onClick={()=>detail.refetch()}>Retry</Button>}>{errorText(detail.error)}</Alert>}
-      {detail.currentData&&<LegalEditor key={selected} initial={detail.currentData} query={detail} onLock={setLocked} onNotice={(severity,text)=>setNotice({severity,text})}/>}
+      {detail.currentData&&<LegalEditor key={selected} initial={detail.currentData} query={detail} onLock={(dirty,busy=false)=>{setLocked(dirty);setWorking(busy);}} onNotice={(severity,text)=>setNotice({severity,text})}/>}
     </Stack>
     <Snackbar open={!!notice} autoHideDuration={5000} onClose={()=>setNotice(null)}>{notice&&<Alert severity={notice.severity} onClose={()=>setNotice(null)}>{notice.text}</Alert>}</Snackbar>
   </>;
