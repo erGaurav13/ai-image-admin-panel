@@ -20,7 +20,8 @@ export default function LegalPage(){
     <PageHeader title="Legal & Privacy" subtitle="Edit, review and publish public app policies. Drafts never change the live document."
       action={<Button startIcon={<RefreshOutlined/>} variant="outlined" disabled={list.isFetching} onClick={()=>list.refetch()}>Refresh document list</Button>}/>
     <Stack gap={2}>
-      <Alert severity="info">Review operator details, actual data processing, retention and legal requirements before publishing. Account deletion and payment/refund processing are separate workflows; publishing a policy does not implement them.</Alert>
+      <Alert severity="info">Review operator details, actual data processing, retention and legal requirements before publishing. Account deletion is managed separately under Management → Privacy & Data Requests and requires activation and verification. Payment/refund processing remains separate; publishing a policy does not perform deletion.</Alert>
+      <Stack direction="row" gap={1} flexWrap="wrap"><Button href="/privacy" variant="outlined">Privacy & data requests</Button><Button href="/delete-account" target="_blank" rel="noopener noreferrer">Public deletion instructions</Button></Stack>
       {list.isError&&<Alert severity="error" action={<Button onClick={()=>list.refetch()}>Retry</Button>}>{errorText(list.error)}</Alert>}
       {list.isFetching&&<LinearProgress/>}
       {docs.length>0&&<Box sx={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 190px),1fr))',gap:1.25}}>
