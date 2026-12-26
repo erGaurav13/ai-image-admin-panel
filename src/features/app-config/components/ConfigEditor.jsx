@@ -50,11 +50,11 @@ export default function ConfigEditor({initial,query,onNotice}){
    {section==='credits'&&<>
     {toggle('credits','freeEnabled','Free credits enabled','Paid credits remain available. Device ceilings apply immediately to subsequent free debits.')}
     <Box sx={grid}>{FIELDS.credits.map(f=>numberField('credits',f))}</Box>
-    <Alert severity="info">Reset: midnight UTC. Existing per-user overrides remain. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits and ledger-managed confirmed-failure refunds await verified reward and credit-ledger workflows.</Alert>
+    <Alert severity="info">Reset: midnight UTC. Existing per-user overrides remain. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits await verified reward claims. Confirmed-failure refunds are handled by the Credit Ledger when activated.</Alert>
    </>}
    {section==='generation'&&<>
     <Box sx={grid}>{FIELDS.generation.map(f=>numberField('generation',f))}</Box>
-    <Alert severity="info">Credit costs are enforced before generation. Concurrent limit counts open requests per process; daily admission cap counts mobile image requests, not Vertex billing. Premium pricing, refunds and distributed leases are not yet implemented.</Alert>
+    <Alert severity="info">Credit costs are enforced before generation. Concurrent limit counts open requests per process; daily admission cap counts mobile image requests, not Vertex billing. Premium pricing and distributed leases remain pending. Confirmed-failure refunds are available when the Credit Ledger is activated.</Alert>
    </>}
    {section==='features'&&<>
     <Box sx={grid}>{FEATURE_FIELDS.map(([key,label,desc])=>toggle('features',key,label,desc))}</Box>
