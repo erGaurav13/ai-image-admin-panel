@@ -1,4 +1,4 @@
-import {blank, cleanItem} from './catalogFields';
+import {blank, cleanItem} from './catalogFields.js';
 
 export const options = {
   lighting: ['soft studio softbox lighting','warm golden hour sunlight','neon magenta and cyan rim lighting','dramatic chiaroscuro lighting','natural diffused daylight','cinematic volumetric haze lighting'],

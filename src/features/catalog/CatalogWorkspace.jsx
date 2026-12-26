@@ -20,7 +20,7 @@ function Section({title,children,expanded=false}) {
   </Accordion>;
 }
 function Choice({label,value,choices,onChange,disabled}) {
-  return <Autocomplete freeSolo options={choices} inputValue={value||''} onInputChange={(_,v)=>onChange(v)} disabled={disabled} renderInput={params=><TextField {...params} label={label}/>}/>;
+  return <Autocomplete freeSolo options={choices} value={value||null} inputValue={value||''} onChange={(_,v)=>onChange(v||'')} onInputChange={(_,v,reason)=>{if(reason==='input'||reason==='clear')onChange(v);}} disabled={disabled} renderInput={params=><TextField {...params} label={label}/>}/>;
 }
 function Preview({form,kind}) {
   return <Stack direction="row" gap={1.5} alignItems="center" sx={{p:1.5,border:1,borderColor:'divider',borderRadius:2,bgcolor:'background.default'}}>
