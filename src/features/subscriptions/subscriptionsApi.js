@@ -1,0 +1,1 @@
+import {baseApi,listQuery} from '../../api/baseApi';export const subscriptionsApi=baseApi.injectEndpoints({endpoints:b=>({getSubscriptions:b.query({...listQuery('subscriptions'),providesTags:['Subscriptions']})})});export const {useGetSubscriptionsQuery}=subscriptionsApi;

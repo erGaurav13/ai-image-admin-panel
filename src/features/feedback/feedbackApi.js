@@ -1,0 +1,1 @@
+import {baseApi,listQuery} from '../../api/baseApi';export const feedbackApi=baseApi.injectEndpoints({endpoints:b=>({getFeedback:b.query({...listQuery('feedback'),providesTags:['Feedback']})})});export const {useGetFeedbackQuery}=feedbackApi;
