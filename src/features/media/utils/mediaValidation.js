@@ -30,3 +30,9 @@ export function formatBytes(n){
   if(!Number.isFinite(n))return '—';
   return n>=1024*1024?(n/1024/1024).toFixed(2)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+' B';
 }
+
+// Use a real button click (including keyboard activation) instead of a hidden-input label.
+export function openMediaFilePicker(input,blocked=false){
+  if(blocked||!input||input.disabled)return false;
+  input.click();return true;
+}

@@ -23,3 +23,6 @@ Add the exact production admin HTTPS origin when deployed; do not enable public 
 - If PUT/confirm fails, check the library using the displayed media ID. PENDING can be confirmed after a successful PUT; VERIFYING should be refreshed; rejected/expired records require a fresh upload. Do not automatically repeat an authorization. Never expose private user images.
 - Deletion is intentionally disabled until reference tracking is implemented. Search is by media ID, not filename, because the existing API does not store original names. Summary counts include registered assets only.
 - Run node --test scripts/media.test.mjs, npm run build, and verify the full browser flow (including preflight and R2 PUT) against the updated backend. Unit tests simulate the upload transport.
+
+## Responsive thumbnail controls
+Style & Pose Creator and Prompt Library use the same ThumbnailMediaControls. Upload uses an explicit file input ref with a non-submit button, and the library opens a responsive card picker (full-screen below the small breakpoint). The editor switches to a single column below the extra-large breakpoint; media library uses cards on smaller screens and a table on desktop. Save remains disabled while upload or generation is in progress. A browser upload failure from R2/CORS is separate from picker clickability.

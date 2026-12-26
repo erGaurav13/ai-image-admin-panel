@@ -36,30 +36,30 @@ export default function MediaLibraryPage(){
       <Card><CardContent><Stack gap={1.5}>
         <Typography variant="h6">Upload catalog image</Typography>
         <Typography variant="body2" color="text.secondary">JPEG, PNG or WebP up to 5 MiB. Images are verified before publishing to the public catalog bucket.</Typography>
-        <Stack direction={{xs:'column',sm:'row'}} gap={1.5} alignItems={{sm:'flex-start'}}>
-          <TextField select label="Upload context" value={uploadContext} disabled={busy} onChange={e=>setUploadContext(e.target.value)} sx={{minWidth:220}}>
+        <Stack direction={{xs:'column',md:'row'}} gap={1.5} alignItems={{md:'flex-start'}}>
+          <TextField select label="Upload context" value={uploadContext} disabled={busy} onChange={e=>setUploadContext(e.target.value)} sx={{width:{xs:'100%',md:240},minWidth:0,flexShrink:0}}>
             {Object.entries(MEDIA_CONTEXTS).map(([key,label])=><MenuItem key={key} value={key}>{label}</MenuItem>)}
           </TextField>
-          <Box flex={1}><MediaUploader key={uploadContext} context={uploadContext} disabled={busy} onBusy={setUploadBusy} onUploaded={()=>{setPage(1);setContext('');setStatus('');setSearch('');setDraft('');setNotice({severity:'success',text:'Image uploaded and verified. Ready to use in the catalog.'});}}/></Box>
+          <Box sx={{flex:1,minWidth:0,width:'100%'}}><MediaUploader key={uploadContext} context={uploadContext} disabled={busy} onBusy={setUploadBusy} onUploaded={()=>{setPage(1);setContext('');setStatus('');setSearch('');setDraft('');setNotice({severity:'success',text:'Image uploaded and verified. Ready to use in the catalog.'});}}/></Box>
         </Stack>
       </Stack></CardContent></Card>
       {notice&&<Alert severity={notice.severity} onClose={()=>setNotice(null)}>{notice.text}</Alert>}
       <Card><CardContent><Stack gap={2}>
         <Typography variant="h6">Media library</Typography>
-        <Stack direction={{xs:'column',md:'row'}} gap={1}>
-          <TextField select label="Context" value={context} onChange={e=>{setContext(e.target.value);setPage(1);}} sx={{minWidth:185}}>
+        <Stack direction={{xs:'column',lg:'row'}} gap={1}>
+          <TextField select label="Context" value={context} onChange={e=>{setContext(e.target.value);setPage(1);}} sx={{width:{xs:'100%',lg:185},minWidth:0,flexShrink:0}}>
             <MenuItem value="">All contexts</MenuItem>{Object.entries(MEDIA_CONTEXTS).map(([key,label])=><MenuItem key={key} value={key}>{label}</MenuItem>)}
           </TextField>
-          <TextField select label="Status" value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}} sx={{minWidth:145}}>
+          <TextField select label="Status" value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}} sx={{width:{xs:'100%',lg:145},minWidth:0,flexShrink:0}}>
             <MenuItem value="">All statuses</MenuItem>{MEDIA_STATUSES.map(s=><MenuItem key={s} value={s}>{s}</MenuItem>)}
           </TextField>
-          <TextField fullWidth label="Media ID or prefix" value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')find();}}/>
-          <Button onClick={find}>Search</Button><Button onClick={()=>{setContext('');setStatus('');setDraft('');setSearch('');setPage(1);setNotice(null);}}>Clear</Button>
+          <TextField fullWidth label="Media ID or prefix" value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();find();}}}/>
+          <Button type="button" onClick={find}>Search</Button><Button type="button" onClick={()=>{setContext('');setStatus('');setDraft('');setSearch('');setPage(1);setNotice(null);}}>Clear</Button>
         </Stack>
-        {q.isError&&<Alert severity="error" action={<Button onClick={()=>q.refetch()}>Retry</Button>}>{errorText(q.error)}</Alert>}
+        {q.isError&&<Alert severity="error" action={<Button type="button" onClick={()=>q.refetch()}>Retry</Button>}>{errorText(q.error)}</Alert>}
         {(q.isFetching||c.isLoading)&&<LinearProgress/>}
         {data&&!q.isError&&<><MediaTable rows={data.rows||[]} disabled={busy||q.isFetching} onCopy={copy} onConfirm={confirmPending}/>
-          <Stack direction="row" alignItems="center" gap={1}><Button disabled={page<=1||q.isFetching} onClick={()=>setPage(p=>p-1)}>Previous</Button><Typography variant="body2">Page {page} · {data.count} matching records</Typography><Button disabled={page*limit>=data.count||q.isFetching} onClick={()=>setPage(p=>p+1)}>Next</Button></Stack></>}
+          <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap"><Button type="button" disabled={page<=1||q.isFetching} onClick={()=>setPage(p=>p-1)}>Previous</Button><Typography variant="body2">Page {page} · {data.count} matching records</Typography><Button disabled={page*limit>=data.count||q.isFetching} onClick={()=>setPage(p=>p+1)}>Next</Button></Stack></>}
         <Typography variant="caption" color="text.secondary">Summary counts include all registered admin media. Existing external thumbnails are not imported. Deletion is disabled to protect catalog references.</Typography>
       </Stack></CardContent></Card>
     </Stack>

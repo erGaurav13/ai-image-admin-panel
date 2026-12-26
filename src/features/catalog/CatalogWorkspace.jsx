@@ -4,7 +4,7 @@ import CategorySelect from '../categories/CategorySelect';
 import {categorySelection} from '../categories/categoryFields';
 import {useRef,useState} from 'react';
 import {Accordion,AccordionDetails,AccordionSummary,Alert,Autocomplete,Box,Button,Card,CardContent,Chip,Dialog,DialogActions,DialogContent,DialogTitle,FormControlLabel,LinearProgress,MenuItem,Slider,Stack,Switch,TextField,ToggleButton,ToggleButtonGroup,Typography} from '@mui/material';
-import {AutoAwesomeOutlined,ExpandMore,ImageOutlined,UploadOutlined} from '@mui/icons-material';
+import {ExpandMore,ImageOutlined} from '@mui/icons-material';
 import PageHeader from '../../components/common/PageHeader';
 import QueryState from '../../components/common/QueryState';
 import {errorText} from '../../api/baseApi';
@@ -14,7 +14,7 @@ import ThumbnailMediaControls from '../media/components/ThumbnailMediaControls';
 import {boosters,compose,matches,options,payload,promptKey,toForm} from './workspaceFields';
 import CatalogTrendGenerator from './CatalogTrendGenerator';
 
-const grid={display:'grid',gridTemplateColumns:{xs:'1fr',sm:'repeat(2,minmax(0,1fr))'},gap:1.5};
+const grid={display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 180px),1fr))',gap:1.5,minWidth:0};
 const imageBox={width:'100%',aspectRatio:'1',objectFit:'cover',display:'block',borderRadius:2};
 const batchSize=100;
 const title=kind=>kind==='poses'?'Pose':'Style';
@@ -59,7 +59,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
   function reset(nextKind=kind){setKind(nextKind);setForm(toForm({},nextKind));setNotice(null);}
   function open(row,nextKind=row.kind){setKind(nextKind);setForm(toForm(row,nextKind));setNotice(null);editor.current?.scrollIntoView({behavior:'smooth',block:'start'});}
   async function save(e) {
-    e.preventDefault();setNotice(null);
+    e.preventDefault();if(busy)return;setNotice(null);
     try {
       if(!form.categoryId)throw Error('Select a Category Master record.');
       const body=payload(form,kind);
@@ -112,7 +112,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
       ].map(([label,count,ready])=><Card key={label}><CardContent sx={{p:1.5,'&:last-child':{pb:1.5}}}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography variant="h5" color="secondary.light">{ready?count:'—'}</Typography></CardContent></Card>)}
     </Box>
     {partial&&<Typography variant="caption" color="text.secondary" display="block" mb={1}>Home, trending and active counts reflect the loaded batches; pose total is server-wide.</Typography>}
-    <Box sx={{display:'grid',gridTemplateColumns:{xs:'minmax(0,1fr)',lg:'minmax(340px,5fr) minmax(0,7fr)'},gap:2,alignItems:'start'}}>
+    <Box sx={{display:'grid',gridTemplateColumns:{xs:'minmax(0,1fr)',xl:'minmax(0,5fr) minmax(0,7fr)'},gap:2,alignItems:'start'}}>
       <Card ref={editor} sx={{scrollMarginTop:90,minWidth:0}}><CardContent><Stack gap={1.5}>
         <ToggleButtonGroup fullWidth exclusive size="small" color="primary" value={kind} disabled={busy} onChange={(_,v)=>{if(v&&v!==kind&&(!form.id&&!form.name&&!form[key]||window.confirm('Switch type and clear the current editor?')))reset(v);}}>
           <ToggleButton value="styles">Style</ToggleButton><ToggleButton value="poses">Pose</ToggleButton>
@@ -149,14 +149,11 @@ export default function CatalogWorkspace({initialKind='styles'}) {
               <Stack direction="row" flexWrap="wrap">{flag('is_pro','Premium only (PRO)',true)}</Stack>
             </Section>
             {field('thumbnail','Thumbnail URL or uploaded image',{required:true,placeholder:'Paste a URL, upload or generate'})}
-            <Stack direction={{xs:'column',sm:'row'}} gap={1}>
-              <ThumbnailMediaControls context={kind==='poses'?'POSE_THUMBNAIL':'STYLE_THUMBNAIL'} disabled={busy} onBusy={setFileBusy} onChange={url=>set('thumbnail',url)}/>
-              <Button fullWidth variant="outlined" startIcon={<AutoAwesomeOutlined/>} disabled={busy} onClick={thumbnail}>{t.isLoading?'Generating…':'Generate thumbnail'}</Button>
-            </Stack>
+            <ThumbnailMediaControls key={kind+':'+(form.id||'new')} context={kind==='poses'?'POSE_THUMBNAIL':'STYLE_THUMBNAIL'} disabled={busy} onBusy={setFileBusy} onChange={url=>set('thumbnail',url)} onGenerate={thumbnail} generating={t.isLoading}/>
             <Typography variant="caption" color="text.secondary">Live app preview · uploaded assets are verified in R2. AI thumbnails enter the media library when saved with media storage enabled.</Typography>
             <Preview form={form} kind={kind}/>
             {busy&&<LinearProgress/>}
-            <Stack direction="row" gap={1}><Button fullWidth variant="contained" type="submit" disabled={busy}>{form.id?'Update ':'Save '}{title(kind)}</Button><Button disabled={busy} onClick={()=>reset()}>Clear</Button></Stack>
+            <Stack direction="row" gap={1}><Button fullWidth variant="contained" type="submit" disabled={busy}>{form.id?'Update ':'Save '}{title(kind)}</Button><Button type="button" disabled={busy} onClick={()=>reset()}>Clear</Button></Stack>
           </Stack>
         </Box>
       </Stack></CardContent></Card>
@@ -170,7 +167,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
         <Stack direction="row" alignItems="center" justifyContent="space-between"><Typography variant="caption" color="text.secondary">{visible.length} matching loaded items</Typography><Button size="small" disabled={!visible.length} onClick={()=>downloadJson(visible,'catalog-batch.json')}>Export batch</Button></Stack>
         {partial&&<Typography variant="caption" color="text.secondary">Search and filters apply to the loaded batches. Use the batch controls below to browse more.</Typography>}
         {!visible.length&&!styles.isFetching&&!poses.isFetching&&<Alert severity="info">No matching catalog items in these batches.</Alert>}
-        <Box sx={{display:'grid',gridTemplateColumns:{xs:'minmax(0,1fr)',sm:'repeat(2,minmax(0,1fr))',xl:'repeat(3,minmax(0,1fr))'},gap:1.25}}>
+        <Box sx={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%, 185px),1fr))',gap:1.25}}>
           {visible.map(row=><Card key={row.kind+'-'+row.id} sx={{overflow:'hidden'}}>
             {row.thumbnail?<Box component="img" src={row.thumbnail} alt={row.name} loading="lazy" sx={{...imageBox,borderRadius:0}}/>:<Box sx={{...imageBox,display:'grid',placeItems:'center',bgcolor:'action.hover'}}><ImageOutlined/></Box>}
             <CardContent sx={{p:1.25,'&:last-child':{pb:1.25}}}><Stack gap={.75}>
