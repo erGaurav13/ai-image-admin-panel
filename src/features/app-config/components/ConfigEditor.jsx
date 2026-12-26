@@ -68,7 +68,7 @@ export default function ConfigEditor({initial,query,onNotice}){
    {section==='provider'&&<>
     {toggle('provider','enabled','AI provider enabled','Emergency switch for subsequent shared Vertex generation calls, including admin and scheduled jobs.')}
     <Box sx={grid}>{[['imageModel','Default image model','image'],['premiumModel','Existing explicit premium model','premium'],['textModel','Text model','text']].map(([key,label,group])=><TextField key={key} select label={label} value={form.provider[key]} disabled={busy} onChange={e=>set('provider',key,e.target.value)}><MenuItem value="">Environment / original default</MenuItem>{doc.modelOptions[group].map(model=><MenuItem key={model} value={model}>{model}</MenuItem>)}</TextField>)}</Box>
-    <Alert severity="warning">Models must be available to the configured Vertex project. Premium override does not create paid entitlement or a separate premium generation path. Provider fallback is not enabled; credentials stay in environment variables.</Alert>
+    <Alert severity="warning">Models must be available to the configured Vertex project. Premium override does not create paid entitlement or a separate premium generation path. Manage project routing and optional bounded fallback under Settings → AI Providers. Credentials remain in protected server files.</Alert>
    </>}
    {section==='general'&&<>
     <Box sx={grid}>{GENERAL_FIELDS.map(([key,label,type])=><TextField key={key} label={label} type={type==='email'?'email':'text'} value={form.general[key]} onChange={e=>set('general',key,e.target.value)} disabled={busy} multiline={key==='shareMessage'} minRows={key==='shareMessage'?3:undefined} helperText={type==='url'?'HTTPS only':undefined}/>)}
