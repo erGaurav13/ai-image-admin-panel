@@ -1,35 +1,31 @@
-# Posiv Studio Admin
+# Posiv Studio admin (backend integration)
 
-Separate React/Vite admin for the supplied Crazy Pixels / Posiv local API. Inspired by the verified Consult admin project (`src/app`, `api`, `components/layout`, `components/table`, `features`, `theme`). Uses React, MUI, RTK Query, React Router, Material React Table. Node 24 is the project target. Exact original CSS/logo was not provided; brand colors are taken from the uploaded server's SVG.
+This update replaces the old local mock API with the existing Express / MongoDB backend. Keep Node 24. Existing frontend dependencies and package-lock.json do not change.
 
-## Start with bundled local API
+## First-time setup
 
-1. Use Node 24 (`nvm use 24` on Windows, or `nvm use` with standard nvm).
-2. `npm install`
-3. Terminal A: `npm run api` (127.0.0.1:5050).
-4. Terminal B: `npm run dev` (127.0.0.1:5173).
-5. Open http://localhost:5173.
+Backend repository `erGaurav13/ai-image-app`, branch `feature/admin-api-integration`:
 
-`npm run api` initializes an empty example mock store on first run. The original backend code is copied to `local-api/server.cjs`, with the only code change being a loopback-only bind. The original upload is not modified. No original store, thumbnails, CSS or logo were supplied. The sample backend does not generate real AI images. Optional Sharp conversion is not bundled. The server's actual default port is 5050, although the legacy README says 4000.
+1. Preserve your local `.env` and MongoDB data. Switch to the branch, install dependencies, and set `PORT=6001`, `HOST=127.0.0.1`, `DB_ENABLED=true`, `LOCAL_TEST_MODE=false`, and a working `MONGODB_URI`.
+2. Generate a secret using `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Add it to the backend `.env` as `ADMIN_WORKSPACE_TOKEN=<generated secret>`. Set `ADMIN_THUMBNAIL_STORAGE=inline` for local development, or `provider` with configured storage. Never commit the token.
+3. Run `npm start` and verify `curl http://127.0.0.1:6001/health`.
+4. In this admin repository, set `.env.local` to `VITE_API_PROXY_TARGET=http://127.0.0.1:6001`, then run `npm ci` and `npm run dev`. Open `http://127.0.0.1:5173` and enter the same workspace token in the connection screen.
 
-## Connect existing backend
+No `npm run api` or port 5050. The frontend requests `/api/v2/admin/workspace/*` for management and `/health` for health. Old mobile API paths are preserved. API Explorer and generation workspaces call the actual mobile routes, using separate mobile authorization if required. They may consume credits or incur provider fees.
 
-Copy `.env.example` to `.env.local`, change `VITE_API_PROXY_TARGET` to your local dashboard server's origin (no `/api/v2` suffix), and restart Vite. This frontend expects `/dashboard/*`, `/api/v2/*` and `/thumbs/*` on that origin. If you use the newer Express/Mongoose backend without `/dashboard` endpoints, add a protected adapter or update the feature API modules to use its actual contracts. Do not assume the new backend supports these routes. Preserve the existing legacy `genrate` path spelling.
+## Verify
 
-## Modules
+- `npm run build` for frontend compilation; `npm test` in backend for regression/workspace tests.
+- Run `read -rsp 'Workspace token: ' ADMIN_WORKSPACE_TOKEN; echo; export ADMIN_WORKSPACE_TOKEN` in Git Bash; then `npm run check:integration` to check actual response shapes from both backend and Vite. Run `unset ADMIN_WORKSPACE_TOKEN` afterwards.
+- Navigate each module and check DevTools Network. No request should target `/dashboard/store`, `/dashboard/logs`, or `/dashboard/catalog`. Test CRUD only on disposable data.
 
-- Dashboard: local catalog counts, test credits, feedback count, recent request logs.
-- Styles/poses: searchable, sortable, paginated table; create/edit/delete; URL or PNG/JPEG/WebP file upload (data URI), prompt/category/status/flags.
-- Test profile, ads, mock store: JSON editors backed by `/dashboard/store`; writes replace the whole mock store, so use only in a single-admin local environment.
-- Subscriptions: mock activation/cancellation; forced `x-api-mode: mock`.
-- Feedback: read-only local entries.
-- API tester: all 14 routes, query/JSON/multipart fields, optional authorization, mode override, latency/bytes/status, cURL (authorization value redacted), response and image preview. Multipart file field names can be customized; verify real upstream contract before testing.
-- Logs: polling, details and clear; settings: mock/proxy target, token and health check.
+## Optional original catalog import
 
-## Build and security
+`scripts/legacy-catalog.json` contains only the six legacy catalog items and their actual thumbnail data. No old tokens, users, ads or configuration are included. With the token exported as above, run `npm run import:catalog` (dry run) and `npm run import:catalog -- --apply` only after reviewing the proposed import. It skips existing matching names/categories and lets the backend allocate numeric IDs; no deletion or overwriting. Inline thumbnails are compressed WebP; set `ADMIN_THUMBNAIL_STORAGE=provider` for cloud storage (requires working credentials). Do not use concurrently with another catalog import. Back up important MongoDB data first.
 
-`npm run build` creates `dist/`. `npm run preview` previews it locally; the Vite proxy is development/preview only. A deployed reverse proxy must forward paths and serve SPA fallback. Do not expose this app or the bundled mock server publicly. The supplied dashboard endpoints are unauthenticated and include a writable store, arbitrary upstream target, raw log content and potentially sensitive token fields. The mobile auth token is not admin authentication. Production needs server-side admin auth/RBAC, validation, request-size limits, allowlisted proxy hosts, audit logs, proper secrets handling, and a real repository-backed API. No fake login/production metrics are included.
+## Scope / production blockers
 
-## Verification
-
-Frontend dependency installation/build could not be completed in the creation environment because npm registry DNS was unavailable. Run `npm install` and `npm run build` on your development machine. The local backend contract smoke test can be run with `node scripts/smoke-api.cjs`; it uses a temporary copy of the backend/store to avoid modifying local data.
+- Backend workspace token is a local operator gate, not multi-user authentication/RBAC. Legacy admin and mobile endpoints remain unchanged and may be unprotected; do not expose this server publicly. Token stored only for current browser session. Production requires independent auth, authorization, rate limits, audit logging, secret handling and TLS.
+- Advanced catalog fields are persisted. Existing mobile API visibility, ordering, premium and generation metadata semantics remain unchanged. Subscription records are read-only in admin. Logs are sanitized, bounded in-memory records, not durable audit logs.
+- Generation requires valid Vertex AI credentials; some workflows require working storage credentials and actual test user IDs. AI-created concepts are not verified live trends. Image Studio/Playground share a generation workspace; history lasts only while the page is mounted. Fonts use original family names with system fallbacks; no font downloads bundled.
+- New workspace and frontend contract code are source-level changes; full Node 24 build, actual MongoDB tests and provider calls must be run locally before merging/deployment.

@@ -1,1 +1,0 @@
-import StoreEditor from '../../components/common/StoreEditor';export default function MockStorePage(){return <StoreEditor title="Mock store" subtitle="Inspect and edit the complete local JSON store."/>}

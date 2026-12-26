@@ -1,0 +1,2 @@
+import {Stack,Button,Typography} from '@mui/material';
+export default function ServerPages({query,page,setPage,limit=100}){const total=query.data?.count??0;return <Stack direction="row" gap={2} alignItems="center" my={2}><Button disabled={page<=1||query.isFetching} onClick={()=>setPage(page-1)}>Previous batch</Button><Typography variant="body2">Batch {page} · {total} records · table filters this batch</Typography><Button disabled={page*limit>=total||query.isFetching} onClick={()=>setPage(page+1)}>Next batch</Button></Stack>}

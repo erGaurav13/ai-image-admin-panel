@@ -1,0 +1,1 @@
+import {baseApi,WORKSPACE} from '../../api/baseApi';export const trendApi=baseApi.injectEndpoints({endpoints:b=>({generateTrend:b.mutation({query:body=>({url:`${WORKSPACE}/trend`,method:'POST',body})})})});export const {useGenerateTrendMutation}=trendApi;
