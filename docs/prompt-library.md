@@ -1,0 +1,6 @@
+# Prompt Library UX
+The /prompts page is a dedicated workspace rather than the shared catalog table. Style and pose tabs, responsive cards or compact list, bounded prompt previews, full-text preview/copy, create/edit/duplicate/delete, activation, and batch filters/sort/export use the existing authenticated catalog APIs.
+
+The editor is responsive and full-screen on small screens. Required details and full stored prompt remain prominent; creative metadata, visibility and pose settings are grouped into expandable sections. Existing backend presets, Category Master, and verified R2 thumbnail controls are reused. Editing metadata does not rewrite or append to the stored prompt, preserving previous Prompt Library behavior. Updates submit changed fields to avoid re-uploading unchanged thumbnails. New copies require active categories. Deleting a prompt deletes the corresponding mobile catalog item, not the R2 object.
+
+The server currently supports pagination only. Search, filter and sort apply to the loaded batch (24/48/96 records); counts distinguish total records and loaded statistics. No new dependencies or backend changes. Run node --test scripts/prompt-library.test.mjs and npm run build; verify browser layout, keyboard focus, copying and live CRUD/R2 on staging.
