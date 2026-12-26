@@ -1,0 +1,6 @@
+# Legal & Privacy admin
+Settings > Legal & Privacy (/settings/legal). Pull and run the matching backend. Six predefined empty slots are initialized in live MongoDB. Edit using headings, bold and bullet tools, preview, save draft, then explicitly confirm publication. History is read-only; Use as new draft copies a historical version for review. Existing published text remains live until a new draft is published. Stale revision conflicts require reload. Effective date is immediate server publication time; no scheduled publishing.
+
+Public links use VITE_PUBLIC_LEGAL_BASE_URL (set to the production public HTTPS origin) or the current admin origin. Local Vite proxy includes all six public paths; production reverse proxy must route these exact public paths to Express. Do not use a localhost/admin-only URL for Play Console. No arbitrary HTML, no automatically generated or published legal content. Acceptance count is per current agreement version; mobile UI, enforcement, actual deletion workflow and payment processing remain pending. Audit actor is the existing shared workspace identity.
+
+Run node --test scripts/legal.test.mjs and npm run build. Verify published pages without login and live MongoDB acceptance/CRUD integration. No new dependencies.
