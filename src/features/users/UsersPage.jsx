@@ -1,0 +1,1 @@
+import StoreEditor from '../../components/common/StoreEditor';export default function UsersPage(){return <StoreEditor section="userData" title="Test profile" subtitle="Inspect and edit the single mock user profile, credits and app state."/>}

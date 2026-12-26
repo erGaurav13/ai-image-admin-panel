@@ -1,0 +1,1 @@
+const fs=require('node:fs');const path=require('node:path');const base=path.join(__dirname,'../local-api/data');const target=path.join(base,'mock-store.json');if(!fs.existsSync(target))fs.copyFileSync(path.join(base,'mock-store.example.json'),target);require('../local-api/server.cjs');

@@ -1,0 +1,1 @@
+import StoreEditor from '../../components/common/StoreEditor';export default function AdsPage(){return <StoreEditor section="adsConfig" title="Ad configuration" subtitle="Manage the mock AdMob configuration returned by ads/get."/>}

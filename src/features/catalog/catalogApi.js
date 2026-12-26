@@ -1,0 +1,4 @@
+import {baseApi,unwrapEnvelope} from '../../api/baseApi';
+const allowed=kind=>{if(!['styles','poses'].includes(kind))throw new Error('Invalid catalog kind');return kind;};
+export const catalogApi=baseApi.injectEndpoints({endpoints:b=>({getCatalog:b.query({query:()=> 'dashboard/catalog',transformResponse:unwrapEnvelope,providesTags:['Catalog']}),createItem:b.mutation({query:({kind,body})=>({url:`dashboard/${allowed(kind)}`,method:'POST',body}),invalidatesTags:['Catalog','Store']}),updateItem:b.mutation({query:({kind,id,body})=>({url:`dashboard/${allowed(kind)}/${id}`,method:'PUT',body}),invalidatesTags:['Catalog','Store']}),deleteItem:b.mutation({query:({kind,id})=>({url:`dashboard/${allowed(kind)}/${id}`,method:'DELETE'}),invalidatesTags:['Catalog','Store']})})});
+export const {useGetCatalogQuery,useCreateItemMutation,useUpdateItemMutation,useDeleteItemMutation}=catalogApi;
