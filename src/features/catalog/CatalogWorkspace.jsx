@@ -9,7 +9,8 @@ import PageHeader from '../../components/common/PageHeader';
 import QueryState from '../../components/common/QueryState';
 import {errorText} from '../../api/baseApi';
 import {useGetCatalogQuery,useCreateItemMutation,useUpdateItemMutation,useDeleteItemMutation,useGenerateThumbnailMutation} from './catalogApi';
-import {readImage,downloadJson} from './catalogFields';
+import {downloadJson} from './catalogFields';
+import ThumbnailMediaControls from '../media/components/ThumbnailMediaControls';
 import {boosters,compose,matches,options,payload,promptKey,toForm} from './workspaceFields';
 import CatalogTrendGenerator from './CatalogTrendGenerator';
 
@@ -75,11 +76,6 @@ export default function CatalogWorkspace({initialKind='styles'}) {
       if(kind===row.kind)setForm(old=>old.id===row.id?{...old,active}:old);
       notify('success',row.name+(active===1?' activated.':' deactivated.')+(active===1&&Number(row.categoryActive)!==1?' It remains hidden while its category is inactive.':''));
     }catch(error){notify('error',errorText(error));}
-  }
-  async function upload(e){
-    const file=e.target.files?.[0];e.target.value='';if(!file)return;
-    setFileBusy(true);setNotice(null);
-    try{set('thumbnail',await readImage(file));}catch(error){notify('error',errorText(error));}finally{setFileBusy(false);}
   }
   async function thumbnail(){
     if(!String(form[key]||'').trim()){notify('error','Enter a base prompt first.');return;}
@@ -154,10 +150,10 @@ export default function CatalogWorkspace({initialKind='styles'}) {
             </Section>
             {field('thumbnail','Thumbnail URL or uploaded image',{required:true,placeholder:'Paste a URL, upload or generate'})}
             <Stack direction={{xs:'column',sm:'row'}} gap={1}>
-              <Button fullWidth component="label" variant="outlined" startIcon={<UploadOutlined/>} disabled={busy}>Upload image<input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={upload}/></Button>
+              <ThumbnailMediaControls context={kind==='poses'?'POSE_THUMBNAIL':'STYLE_THUMBNAIL'} disabled={busy} onBusy={setFileBusy} onChange={url=>set('thumbnail',url)}/>
               <Button fullWidth variant="outlined" startIcon={<AutoAwesomeOutlined/>} disabled={busy} onClick={thumbnail}>{t.isLoading?'Generating…':'Generate thumbnail'}</Button>
             </Stack>
-            <Typography variant="caption" color="text.secondary">Live app preview · saved thumbnails are normalized by the backend.</Typography>
+            <Typography variant="caption" color="text.secondary">Live app preview · uploaded assets are verified in R2. AI thumbnails enter the media library when saved with media storage enabled.</Typography>
             <Preview form={form} kind={kind}/>
             {busy&&<LinearProgress/>}
             <Stack direction="row" gap={1}><Button fullWidth variant="contained" type="submit" disabled={busy}>{form.id?'Update ':'Save '}{title(kind)}</Button><Button disabled={busy} onClick={()=>reset()}>Clear</Button></Stack>
