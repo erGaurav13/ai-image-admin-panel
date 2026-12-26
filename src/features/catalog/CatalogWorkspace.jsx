@@ -115,7 +115,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
         <Box component="form" onSubmit={save}>
           <Stack gap={1.5} component="fieldset" disabled={busy} sx={{border:0,p:0,m:0,minWidth:0}}>
             <Box sx={grid}>{field('name','Display name',{required:true,inputProps:{maxLength:300}})}{choice('category','Category',categories)}</Box>
-            {field(key,kind==='poses'?'Pose description':'Base prompt',{required:true,multiline,minRows:3,helperText:String(form[key]||'').length+' characters'})}
+            {field(key,kind==='poses'?'Pose description':'Base prompt',{required:true,multiline:true,minRows:3,helperText:String(form[key]||'').length+' characters'})}
             {field('negativePrompt','Negative prompt (avoid)',{placeholder:'Blurry, watermark, distorted face'})}
             <Section title="Creative Direction (Lighting, Lens, Mood, Quality)" expanded>
               <Box sx={grid}>{choice('lighting','Lighting')}{choice('camera','Camera / shot')}{choice('mood','Color grading / mood')}{choice('qualityTier','Quality tier (metadata)')}</Box>
