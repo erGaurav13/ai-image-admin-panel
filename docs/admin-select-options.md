@@ -1,0 +1,6 @@
+# Backend-driven admin presets
+Source: backend `src/modules/admin/config/select-options.js`; protected GET /api/v2/admin/workspace/select-options. The admin uses one shared RTK Query endpoint. Reload the page after backend restart/redeploy to get new settings; cached data is reused for 30 seconds on remount.
+
+Style & Pose Creator and Prompt Library share lighting, camera, mood, quality tier (metadata), badge, pose theme, face focus and booster presets. Studio and Playground use backend aspect ratios and pose idea presets. Both Trend Creator workflows use region suggestions. The autocomplete displays friendly labels and saves the underlying value; free text and previously saved retired values remain editable. Inactive presets are no longer offered as new choices. Aspect ratios require an active backend value; generation is blocked when no valid ratio is selected. If loading fails, show Retry; do not silently use stale hardcoded defaults. Existing Categories, status/placement, operations, authorization, validation and actual model configuration are unchanged. The existing Studio/Playground mobile auth test flow is not changed by this feature.
+
+Run `node --test scripts/select-options.test.mjs scripts/catalog-workspace.test.mjs` and `npm run build`. No new dependencies.

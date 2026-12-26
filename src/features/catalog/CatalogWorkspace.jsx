@@ -3,7 +3,7 @@ import {isVisible,matchesActivation} from './catalogVisibility';
 import CategorySelect from '../categories/CategorySelect';
 import {categorySelection} from '../categories/categoryFields';
 import {useRef,useState} from 'react';
-import {Accordion,AccordionDetails,AccordionSummary,Alert,Autocomplete,Box,Button,Card,CardContent,Chip,Dialog,DialogActions,DialogContent,DialogTitle,FormControlLabel,LinearProgress,MenuItem,Slider,Stack,Switch,TextField,ToggleButton,ToggleButtonGroup,Typography} from '@mui/material';
+import {Accordion,AccordionDetails,AccordionSummary,Alert,Box,Button,Card,CardContent,Chip,Dialog,DialogActions,DialogContent,DialogTitle,FormControlLabel,LinearProgress,MenuItem,Slider,Stack,Switch,TextField,ToggleButton,ToggleButtonGroup,Typography} from '@mui/material';
 import {ExpandMore,ImageOutlined} from '@mui/icons-material';
 import PageHeader from '../../components/common/PageHeader';
 import QueryState from '../../components/common/QueryState';
@@ -11,7 +11,11 @@ import {errorText} from '../../api/baseApi';
 import {useGetCatalogQuery,useCreateItemMutation,useUpdateItemMutation,useDeleteItemMutation,useGenerateThumbnailMutation} from './catalogApi';
 import {downloadJson} from './catalogFields';
 import ThumbnailMediaControls from '../media/components/ThumbnailMediaControls';
-import {boosters,compose,matches,options,payload,promptKey,toForm} from './workspaceFields';
+import {compose,matches,payload,promptKey,toForm} from './workspaceFields';
+import {useSelectOptions} from '../select-options/selectOptionsApi';
+import PresetChoice from '../select-options/PresetChoice';
+import BoosterChoices from '../select-options/BoosterChoices';
+import SelectOptionsState from '../select-options/SelectOptionsState';
 import CatalogTrendGenerator from './CatalogTrendGenerator';
 
 const grid={display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 180px),1fr))',gap:1.5,minWidth:0};
@@ -23,9 +27,6 @@ function Section({title,children,expanded=false}) {
     <AccordionSummary expandIcon={<ExpandMore/>}><Typography fontWeight={650} variant="body2">{title}</Typography></AccordionSummary>
     <AccordionDetails><Stack gap={1.5}>{children}</Stack></AccordionDetails>
   </Accordion>;
-}
-function Choice({label,value,choices,onChange,disabled}) {
-  return <Autocomplete freeSolo options={choices} value={value||null} inputValue={value||''} onChange={(_,v)=>onChange(v||'')} onInputChange={(_,v,reason)=>{if(reason==='input'||reason==='clear')onChange(v);}} disabled={disabled} renderInput={params=><TextField {...params} label={label}/>}/>;
 }
 function Preview({form,kind}) {
   return <Stack direction="row" gap={1.5} alignItems="center" sx={{p:1.5,border:1,borderColor:'divider',borderRadius:2,bgcolor:'background.default'}}>
@@ -46,6 +47,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
   const [stylePage,setStylePage]=useState(1),[posePage,setPosePage]=useState(1);
   const [filter,setFilter]=useState('all'),[activationFilter,setActivationFilter]=useState('all'),[search,setSearch]=useState(''),[notice,setNotice]=useState(null),[deleting,setDeleting]=useState(null),[fileBusy,setFileBusy]=useState(false),[trendBusy,setTrendBusy]=useState(false);
   const editor=useRef(null);
+  const presets=useSelectOptions();
   const styles=useGetCatalogQuery({kind:'styles',page:stylePage,limit:batchSize});
   const poses=useGetCatalogQuery({kind:'poses',page:posePage,limit:batchSize});
   const [create,c]=useCreateItemMutation(),[update,u]=useUpdateItemMutation(),[remove,d]=useDeleteItemMutation(),[generateThumb,t]=useGenerateThumbnailMutation();
@@ -98,7 +100,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
     }catch(error){notify('error',errorText(error));}
   }
   const field=(name,label,props={})=><TextField label={label} value={form[name]??''} onChange={e=>set(name,e.target.value)} {...props}/>;
-  const choice=(name,label,choices=options[name])=><Choice label={label} value={form[name]} choices={choices} onChange={v=>set(name,v)} disabled={busy}/>;
+  const choice=(name,label)=><PresetChoice data={presets.data} group={name} label={label} value={form[name]} onChange={v=>set(name,v)} disabled={busy} loading={presets.isLoading}/>;
   const flag=(name,label,numeric=false)=><FormControlLabel label={label} control={<Switch checked={numeric?Boolean(Number(form[name])):Boolean(form[name])} onChange={e=>set(name,numeric?Number(e.target.checked):e.target.checked)}/>}/>;
   const partial=(styles.currentData?.count||0)>styleRows.length||(poses.currentData?.count||0)>poseRows.length;
   return <>
@@ -117,8 +119,9 @@ export default function CatalogWorkspace({initialKind='styles'}) {
         <ToggleButtonGroup fullWidth exclusive size="small" color="primary" value={kind} disabled={busy} onChange={(_,v)=>{if(v&&v!==kind&&(!form.id&&!form.name&&!form[key]||window.confirm('Switch type and clear the current editor?')))reset(v);}}>
           <ToggleButton value="styles">Style</ToggleButton><ToggleButton value="poses">Pose</ToggleButton>
         </ToggleButtonGroup>
-        <CatalogTrendGenerator key={kind} kind={kind} names={(kind==='styles'?styleRows:poseRows).map(x=>x.name)} disabled={busy&&!trendBusy} onBusy={setTrendBusy} onUse={row=>open(row,kind)} onSaved={()=>{if(kind==='styles')setStylePage(1);else setPosePage(1);}}/>
+        <CatalogTrendGenerator key={kind} kind={kind} names={(kind==='styles'?styleRows:poseRows).map(x=>x.name)} disabled={busy&&!trendBusy} presetData={presets.data} presetsLoading={presets.isLoading} onBusy={setTrendBusy} onUse={row=>open(row,kind)} onSaved={()=>{if(kind==='styles')setStylePage(1);else setPosePage(1);}}/>
         <Typography variant="h6">{form.id?'Edit '+title(kind):'Create '+title(kind)}</Typography>
+        <SelectOptionsState query={presets}/>
         {notice&&<Alert severity={notice.severity} onClose={()=>setNotice(null)}>{notice.text}</Alert>}
         <Box component="form" onSubmit={save}>
           <Stack gap={1.5} component="fieldset" disabled={busy} sx={{border:0,p:0,m:0,minWidth:0}}>
@@ -130,13 +133,12 @@ export default function CatalogWorkspace({initialKind='styles'}) {
               <Box sx={grid}>{choice('lighting','Lighting')}{choice('camera','Camera / shot')}{choice('mood','Color grading / mood')}{choice('qualityTier','Quality tier (metadata)')}</Box>
               <Typography variant="body2">Style strength · {Number(form.strength).toFixed(2)}</Typography>
               <Slider value={Number(form.strength)} min={0} max={1} step={.05} onChange={(_,v)=>set('strength',v)} aria-label="Style strength" valueLabelDisplay="auto" disabled={busy}/>
-              <Typography variant="body2">Quality boosters</Typography>
-              <Stack direction="row" gap={.6} flexWrap="wrap">{[...boosters,...form.boosters.filter(b=>!boosters.some(x=>x[0]===b)).map(b=>[b,b])].map(([value,label])=><Chip key={value} label={label} clickable disabled={busy} color={form.boosters.includes(value)?'secondary':'default'} variant={form.boosters.includes(value)?'filled':'outlined'} onClick={()=>set('boosters',form.boosters.includes(value)?form.boosters.filter(x=>x!==value):[...form.boosters,value])}/>)}</Stack>
+              <BoosterChoices data={presets.data} value={form.boosters} onChange={v=>set('boosters',v)} disabled={busy}/>
               <Typography variant="body2">Composed final prompt</Typography>
               <Box sx={{bgcolor:'background.default',border:1,borderColor:'divider',p:1.5,borderRadius:2,whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontSize:13,color:'text.secondary'}}>{composed||'Type a prompt or pick creative options above…'}</Box>
             </Section>
             {kind==='poses'&&<Section title="Pose-Specific Options" expanded>
-              <Box sx={grid}>{field('theme','Theme')}{field('subjectCount','Subjects',{type:'number',inputProps:{min:1,max:20,step:1},onChange:e=>set('subjectCount',Number(e.target.value))})}{choice('faceFocus','Face focus')}</Box>
+              <Box sx={grid}>{choice('theme','Theme')}{field('subjectCount','Subjects',{type:'number',inputProps:{min:1,max:20,step:1},onChange:e=>set('subjectCount',Number(e.target.value))})}{choice('faceFocus','Face focus')}</Box>
               <Stack direction="row" flexWrap="wrap">{flag('changeBg','Default: change background')}{flag('changeClothes','Default: change clothes')}</Stack>
             </Section>}
             <Section title="App Placement, Badge & Visibility">
