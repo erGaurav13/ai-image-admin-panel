@@ -5,20 +5,23 @@ export const BUCKETS=[['credit','Permanent paid'],['creditDay','Dated paid allow
 export const fmt=value=>value==null?'—':Number(value).toLocaleString();
 export const date=value=>value?new Date(value).toLocaleString():'—';
 export const signed=value=>Number(value)>0?'+'+fmt(value):fmt(value);
+export function validateFirebaseUid(value){
+ const uid=typeof value==="string"?value.trim():"";
+ if(!uid||uid.length>128||/\s|[\x00-\x1f\x7f]/.test(uid))throw Error("Enter a valid Firebase user ID.");
+ return uid;
+}
 export function filterParams({userId,status,feature,type,page=1,limit=20}){
  const result={page,limit};
  if(userId!==undefined&&String(userId).trim()){
-  const n=Number(userId);if(!Number.isSafeInteger(n)||n<1)throw Error('Enter a positive numeric user ID.');
-  result.userId=n;
+  result.firebaseUid=validateFirebaseUid(userId);
  }
  if(status)result.status=status;if(feature)result.feature=feature;if(type)result.type=type;return result;
 }
 export function adjustmentPayload({userId,amount,reason}){
- const id=Number(userId),n=Number(amount),note=String(reason||'').trim();
- if(!Number.isSafeInteger(id)||id<1)throw Error('Enter a positive numeric user ID.');
+ const firebaseUid=validateFirebaseUid(userId),n=Number(amount),note=String(reason||'').trim();
  if(amount===''||!Number.isSafeInteger(n)||n===0||Math.abs(n)>1000000)throw Error('Enter a nonzero integer adjustment between -1,000,000 and 1,000,000.');
  if(note.length<3||note.length>300)throw Error('Enter a reason of 3–300 characters.');
- return {userId:id,amount:n,reason:note};
+ return {firebaseUid,amount:n,reason:note};
 }
 export function attemptFor(previous,payload,uuid=()=>crypto.randomUUID()){
  const signature=JSON.stringify(payload);

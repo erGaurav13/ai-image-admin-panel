@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useSearchParams} from 'react-router-dom';
 import {Alert,Box,Button,Card,CardContent,Chip,LinearProgress,MenuItem,Snackbar,Stack,Tab,Tabs,TextField,Typography} from '@mui/material';
 import {RefreshOutlined} from '@mui/icons-material';
 import PageHeader from '../../../components/common/PageHeader';
@@ -10,7 +10,9 @@ import {Adjustment,Reconciliation} from '../components/LedgerOperations';
 import {fmt,date,summarize} from '../utils/ledgerFields';
 
 export default function CreditLedgerPage(){
- const [days,setDays]=useState(30),[section,setSection]=useState('transactions'),[notice,setNotice]=useState(null);
+ const [params]=useSearchParams();
+ const initialUid=params.get('firebaseUid')||'';
+ const [days,setDays]=useState(30),[section,setSection]=useState(()=>initialUid?'adjustment':'transactions'),[notice,setNotice]=useState(null);
  const q=useGetLedgerSummaryQuery({days},{refetchOnMountOrArgChange:true,pollingInterval:30000}),data=q.currentData,stats=summarize(data);
  const onNotice=(severity,text)=>setNotice({severity,text});
  return <>
@@ -28,7 +30,7 @@ export default function CreditLedgerPage(){
     <Card><Tabs value={section} onChange={(_,v)=>setSection(v)} variant="scrollable" scrollButtons="auto" aria-label="Credit ledger sections">{[['transactions','Transactions'],['events','Ledger events'],['adjustment','Paid adjustment'],['reconcile','Reconciliation']].map(([key,label])=><Tab key={key} value={key} label={label}/>)}</Tabs></Card>
     {section==='transactions'&&<Transactions onNotice={onNotice}/>}
     {section==='events'&&<Events/>}
-    {section==='adjustment'&&<Adjustment onNotice={onNotice}/>}
+    {section==='adjustment'&&<Adjustment onNotice={onNotice} initialUid={initialUid}/>}
     {section==='reconcile'&&<Reconciliation onNotice={onNotice}/>}
    </>}
   </Stack>

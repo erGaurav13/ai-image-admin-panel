@@ -12,7 +12,7 @@ function FilterPanel({events,onApply}){
  }
  return <Stack component="form" gap={1.25} onSubmit={apply}>
   <Box sx={filterGrid}>
-   <TextField label="Numeric user ID" size="small" value={userId} type="number" inputProps={{min:1,step:1}} onChange={e=>setUserId(e.target.value)}/>
+   <TextField label="Firebase user ID" size="small" value={userId} inputProps={{maxLength:128}} onChange={e=>setUserId(e.target.value)}/>
    {events?<TextField select label="Event type" size="small" value={type} onChange={e=>setType(e.target.value)}><MenuItem value="">All types</MenuItem>{TYPES.map(t=><MenuItem key={t} value={t}>{t}</MenuItem>)}</TextField>:<>
     <TextField select label="Status" size="small" value={status} onChange={e=>setStatus(e.target.value)}><MenuItem value="">All statuses</MenuItem>{STATUSES.map(t=><MenuItem key={t} value={t}>{t}</MenuItem>)}</TextField>
     <TextField select label="Feature" size="small" value={feature} onChange={e=>setFeature(e.target.value)}><MenuItem value="">All features</MenuItem>{FEATURES.map(t=><MenuItem key={t} value={t}>{t}</MenuItem>)}</TextField>
@@ -43,7 +43,7 @@ function Detail({row,onClose,onNotice}){
    <Chip label={row.status} color={color(row.status)} sx={{alignSelf:'flex-start'}}/>
    <Typography variant="body2" sx={{overflowWrap:'anywhere'}}>{row.id}</Typography>
    <Box sx={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:1}}>
-    {[['User ID',row.userId],['Feature',row.feature],['Reserved units',row.amount],['Bucket',row.kind],['Created',date(row.createdAt)],['Updated',date(row.updatedAt)],['Review after',date(row.reviewAfter)],['Restored',row.restoredUnits],['Expired units',row.expiredUnits],['Reason',row.reason||'—'],['Resolved by',row.resolvedBy||'—']].map(([label,value])=><Box key={label}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography variant="body2" sx={{overflowWrap:'anywhere'}}>{value}</Typography></Box>)}
+    {[['Firebase user ID',row.firebaseUid||'Unavailable'],['Internal account ID',row.userId],['Feature',row.feature],['Reserved units',row.amount],['Bucket',row.kind],['Created',date(row.createdAt)],['Updated',date(row.updatedAt)],['Review after',date(row.reviewAfter)],['Restored',row.restoredUnits],['Expired units',row.expiredUnits],['Reason',row.reason||'—'],['Resolved by',row.resolvedBy||'—']].map(([label,value])=><Box key={label}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography variant="body2" sx={{overflowWrap:'anywhere'}}>{value}</Typography></Box>)}
    </Box>
    <Divider/><Typography variant="subtitle2">Original reservation split</Typography>
    {BUCKETS.map(([key,label])=><Stack key={key} direction="row" justifyContent="space-between"><Typography variant="body2">{label}</Typography><Typography variant="body2">{fmt(row.parts?.[key])}</Typography></Stack>)}
@@ -69,7 +69,7 @@ export function Transactions({onNotice}){
   <QueryFeedback q={q}/>
   {data&&!data.rows.length&&<Typography color="text.secondary">No matching transactions.</Typography>}
   {!!data?.rows.length&&<TableContainer><Table size="small" sx={{minWidth:790}} aria-label="Generation credit transactions"><TableHead><TableRow>{['Transaction','User','Feature','Units','Status','Restored','Created',''].map((label,i)=><TableCell key={i}>{label}</TableCell>)}</TableRow></TableHead><TableBody>
-   {data.rows.map(row=><TableRow key={row.id} hover><TableCell><Typography variant="body2" title={row.id}>{row.id.slice(0,8)}…</Typography><Typography variant="caption" color="text.secondary">{row.kind}</Typography></TableCell><TableCell>{row.userId}</TableCell><TableCell>{row.feature}</TableCell><TableCell>{fmt(row.amount)}</TableCell><TableCell><Chip size="small" label={row.status} color={color(row.status)}/></TableCell><TableCell>{fmt(row.restoredUnits)}</TableCell><TableCell>{date(row.createdAt)}</TableCell><TableCell><Button size="small" onClick={()=>setSelected(row)}>{row.status==='REVIEW'?'Review':'Details'}</Button></TableCell></TableRow>)}
+   {data.rows.map(row=><TableRow key={row.id} hover><TableCell><Typography variant="body2" title={row.id}>{row.id.slice(0,8)}…</Typography><Typography variant="caption" color="text.secondary">{row.kind}</Typography></TableCell><TableCell sx={{overflowWrap:"anywhere"}}>{row.firebaseUid||`Internal #${row.userId}`}</TableCell><TableCell>{row.feature}</TableCell><TableCell>{fmt(row.amount)}</TableCell><TableCell><Chip size="small" label={row.status} color={color(row.status)}/></TableCell><TableCell>{fmt(row.restoredUnits)}</TableCell><TableCell>{date(row.createdAt)}</TableCell><TableCell><Button size="small" onClick={()=>setSelected(row)}>{row.status==='REVIEW'?'Review':'Details'}</Button></TableCell></TableRow>)}
   </TableBody></Table></TableContainer>}
   <Pages data={data} page={page} setPage={setPage} loading={q.isFetching}/>
   {selected&&<Detail key={selected.id} row={data?.rows.find(x=>x.id===selected.id)||selected} onClose={()=>setSelected(null)} onNotice={onNotice}/>}
@@ -83,11 +83,11 @@ export function Events(){
   <FilterPanel events onApply={f=>{setPage(1);setFilters(f);}}/><QueryFeedback q={q}/>
   {data&&!data.rows.length&&<Typography color="text.secondary">No matching events.</Typography>}
   {!!data?.rows.length&&<TableContainer><Table size="small" sx={{minWidth:810}} aria-label="Credit accounting events"><TableHead><TableRow>{['Event','User','Paid Δ','Paid allowance Δ','Free Δ','Actor','Timestamp',''].map((label,i)=><TableCell key={i}>{label}</TableCell>)}</TableRow></TableHead><TableBody>
-   {data.rows.map(row=><TableRow key={row.id} hover><TableCell>{row.type}</TableCell><TableCell>{row.userId}</TableCell><TableCell>{signed(row.delta?.credit)}</TableCell><TableCell>{signed(row.delta?.creditDay)}</TableCell><TableCell>{signed(row.delta?.freeCreditDay)}</TableCell><TableCell>{row.actor}</TableCell><TableCell>{date(row.at)}</TableCell><TableCell><Button size="small" onClick={()=>setSelected(row)}>Details</Button></TableCell></TableRow>)}
+   {data.rows.map(row=><TableRow key={row.id} hover><TableCell>{row.type}</TableCell><TableCell sx={{overflowWrap:"anywhere"}}>{row.firebaseUid||`Internal #${row.userId}`}</TableCell><TableCell>{signed(row.delta?.credit)}</TableCell><TableCell>{signed(row.delta?.creditDay)}</TableCell><TableCell>{signed(row.delta?.freeCreditDay)}</TableCell><TableCell>{row.actor}</TableCell><TableCell>{date(row.at)}</TableCell><TableCell><Button size="small" onClick={()=>setSelected(row)}>Details</Button></TableCell></TableRow>)}
   </TableBody></Table></TableContainer>}
   <Pages data={data} page={page} setPage={setPage} loading={q.isFetching}/>
   <Dialog open={!!selected} onClose={()=>setSelected(null)} fullWidth maxWidth="sm"><DialogTitle>{selected?.type} event</DialogTitle><DialogContent dividers>{selected&&<Stack gap={1.25}>
-   <Typography variant="caption" sx={{overflowWrap:'anywhere'}}>{selected.id}</Typography><Typography>Account {selected.userId} · {date(selected.at)}</Typography><Typography sx={{overflowWrap:'anywhere'}}>{selected.reason}</Typography>
+   <Typography variant="caption" sx={{overflowWrap:'anywhere'}}>{selected.id}</Typography><Typography>Account {selected.firebaseUid||`Internal #${selected.userId}`} · {date(selected.at)}</Typography><Typography sx={{overflowWrap:'anywhere'}}>{selected.reason}</Typography>
    {selected.operationId&&<Typography variant="caption" sx={{overflowWrap:'anywhere'}}>Transaction {selected.operationId}</Typography>}
    <TableContainer><Table size="small"><TableHead><TableRow>{['Bucket','Before','After','Δ'].map(x=><TableCell key={x}>{x}</TableCell>)}</TableRow></TableHead><TableBody>{BUCKETS.map(([key,label])=><TableRow key={key}><TableCell>{label}</TableCell><TableCell>{fmt(selected.before?.[key])}</TableCell><TableCell>{fmt(selected.after?.[key])}</TableCell><TableCell>{signed(selected.delta?.[key])}</TableCell></TableRow>)}</TableBody></Table></TableContainer>
    {selected.metadata&&Object.entries(selected.metadata).map(([key,value])=><Typography key={key} variant="caption" sx={{overflowWrap:'anywhere'}}>{key}: {String(value??'—')}</Typography>)}
