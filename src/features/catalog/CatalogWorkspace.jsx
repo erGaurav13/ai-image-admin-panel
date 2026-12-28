@@ -125,7 +125,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
         {notice&&<Alert severity={notice.severity} onClose={()=>setNotice(null)}>{notice.text}</Alert>}
         <Box component="form" onSubmit={save}>
           <Stack gap={1.5} component="fieldset" disabled={busy} sx={{border:0,p:0,m:0,minWidth:0}}>
-            <Box sx={grid}>{field('name','Display name',{required:true,inputProps:{maxLength:300}})}<CategorySelect value={form.categoryId} name={form.category} disabled={busy} allowInactive={Boolean(form.id)} onChange={row=>setForm(old=>({...old,...categorySelection(row)}))}/></Box>
+            <Box sx={grid}>{field('name','Display name',{required:true,inputProps:{maxLength:300}})}<CategorySelect categoryType={kind==='poses'?2:1} value={form.categoryId} name={form.category} disabled={busy} allowInactive={Boolean(form.id)} onChange={row=>setForm(old=>({...old,...categorySelection(row)}))}/></Box>
             <FormControlLabel label={Number(form.active)===1?'Active — available in active categories':'Inactive — hidden from app'} control={<Switch color="success" checked={Number(form.active)===1} disabled={busy} onChange={e=>set('active',Number(e.target.checked))}/>}/>
             {field(key,kind==='poses'?'Pose description':'Base prompt',{required:true,multiline:true,minRows:3,helperText:String(form[key]||'').length+' characters'})}
             {field('negativePrompt','Negative prompt (avoid)',{placeholder:'Blurry, watermark, distorted face'})}

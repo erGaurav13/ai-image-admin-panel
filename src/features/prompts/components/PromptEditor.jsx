@@ -65,7 +65,7 @@ export default function PromptEditor({kind,initial,original,onClose,onSave,onBus
             <Stack gap={1.5} minWidth={0}>
               <Typography variant="subtitle2">Prompt details</Typography>
               {field('name','Display name',{required:true,inputProps:{maxLength:300}})}
-              <CategorySelect value={form.categoryId} name={form.category} allowInactive={Boolean(original)} disabled={busy} onChange={row=>{setDirty(true);setForm(f=>({...f,...categorySelection(row)}));}}/>
+              <CategorySelect categoryType={pose?2:1} value={form.categoryId} name={form.category} allowInactive={Boolean(original)} disabled={busy} onChange={row=>{setDirty(true);setForm(f=>({...f,...categorySelection(row)}));}}/>
               {field(key,pose?'Pose description':'Full prompt',{required:true,multiline,minRows:7,maxRows:16,inputProps:{maxLength:16000},helperText:String(form[key]||'').length.toLocaleString()+' / 16,000 characters'})}
               {field('negativePrompt','Negative prompt',{multiline,minRows:2,inputProps:{maxLength:16000}})}
               <Section title="Creative presets & tags">
