@@ -152,7 +152,7 @@ export default function CatalogWorkspace({initialKind='styles'}) {
             </Section>
             {field('thumbnail','Thumbnail URL or uploaded image',{required:true,placeholder:'Paste a URL, upload or generate'})}
             <ThumbnailMediaControls key={kind+':'+(form.id||'new')} context={kind==='poses'?'POSE_THUMBNAIL':'STYLE_THUMBNAIL'} disabled={busy} onBusy={setFileBusy} onChange={url=>set('thumbnail',url)} onGenerate={thumbnail} generating={t.isLoading}/>
-            <Typography variant="caption" color="text.secondary">Live app preview · uploaded assets are verified in R2. AI thumbnails enter the media library when saved with media storage enabled.</Typography>
+            <Typography variant="caption" color="text.secondary">Live app preview · AI thumbnails are uploaded and verified in public R2 on Save. The catalog stores the returned image URL; failed uploads prevent saving.</Typography>
             <Preview form={form} kind={kind}/>
             {busy&&<LinearProgress/>}
             <Stack direction="row" gap={1}><Button fullWidth variant="contained" type="submit" disabled={busy}>{form.id?'Update ':'Save '}{title(kind)}</Button><Button type="button" disabled={busy} onClick={()=>reset()}>Clear</Button></Stack>
