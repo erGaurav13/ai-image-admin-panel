@@ -30,6 +30,11 @@ export const FIELDS={
   ['dailyMiB','Daily media bandwidth (MiB)',1,50,'Per user and observed device']
  ]
 };
+export const POSE_QUALITY_MODES=[
+ {value:'FAST',label:'Fast — 1 AI call',description:'Direct image generation. Lowest expected cost and latency; no separate visual quality verification.'},
+ {value:'BALANCED',label:'Balanced — 2 AI calls',description:'Recommended default. Combined pose analysis and image generation. Visual guidance is advisory.'},
+ {value:'STRICT',label:'Strict — 3 AI calls',description:'Combined analysis, image generation and mandatory visual quality verification. More latency and potentially more rejected outputs.'}
+];
 export const FEATURE_FIELDS=[
  ['text','Text to image','Blocks mobile text-to-image requests.'],
  ['style','Style generation','Blocks mobile style generation.'],
@@ -49,6 +54,7 @@ export function setSetting(settings,section,key,value){return {...settings,[sect
 export function sameSettings(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 export function prepareSettings(input){
  const result=JSON.parse(JSON.stringify(input));
+ if(Object.hasOwn(result.generation,"poseQualityMode")&&!POSE_QUALITY_MODES.some(m=>m.value===result.generation.poseQualityMode))throw Error("Select a valid pose quality mode.");
  for(const [section,fields] of Object.entries(FIELDS)){
    for(const [key,label,min,max] of fields){
      const raw=result[section][key],n=Number(raw);

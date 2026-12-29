@@ -11,3 +11,11 @@ test('numeric bounds and bandwidth validation prevent unsafe settings',()=>{
  assert.throws(()=>prepareSettings(setSetting(settings,'media','dailyMiB',2)),/bandwidth/);
  assert.throws(()=>prepareSettings(setSetting(settings,'generation','timeoutSeconds',5)),/timeout/);
 });
+
+test('pose quality mode is an audited editable setting; old backend response remains compatible',()=>{
+ assert.equal('poseQualityMode' in prepareSettings(settings).generation,false);
+ const current=setSetting(settings,'generation','poseQualityMode','BALANCED');
+ for(const mode of ['FAST','BALANCED','STRICT'])assert.equal(prepareSettings(setSetting(current,'generation','poseQualityMode',mode)).generation.poseQualityMode,mode);
+ assert.equal(changesCount(current,setSetting(current,'generation','poseQualityMode','STRICT')),1);
+ assert.throws(()=>prepareSettings(setSetting(current,'generation','poseQualityMode','invalid')),/pose quality mode/);
+});

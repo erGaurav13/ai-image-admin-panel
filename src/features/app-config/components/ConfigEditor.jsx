@@ -3,7 +3,7 @@ import {Alert,Box,Button,Card,CardContent,Dialog,DialogActions,DialogContent,Dia
 import {SaveOutlined,RefreshOutlined} from '@mui/icons-material';
 import {errorText} from '../../../api/baseApi';
 import {useUpdateAppConfigMutation} from '../api/appConfigApi';
-import {SECTIONS,FIELDS,FEATURE_FIELDS,GENERAL_FIELDS,setSetting,sameSettings,prepareSettings,changesCount} from '../utils/configFields';
+import {SECTIONS,FIELDS,FEATURE_FIELDS,GENERAL_FIELDS,POSE_QUALITY_MODES,setSetting,sameSettings,prepareSettings,changesCount} from '../utils/configFields';
 import ConfigHistory from './ConfigHistory';
 const grid={display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 230px),1fr))',gap:2,minWidth:0};
 
@@ -53,7 +53,10 @@ export default function ConfigEditor({initial,query,onNotice}){
     <Alert severity="info">Reset: midnight UTC. Existing per-user overrides remain. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits await verified reward claims. Confirmed-failure refunds are handled by the Credit Ledger when activated.</Alert>
    </>}
    {section==='generation'&&<>
-    <Box sx={grid}>{FIELDS.generation.map(f=>numberField('generation',f))}</Box>
+    <Box sx={grid}>{FIELDS.generation.map(f=>numberField('generation',f))}
+     {Object.hasOwn(doc.settings.generation,'poseQualityMode')&&<TextField select label="Pose quality mode" value={form.generation.poseQualityMode} disabled={busy} onChange={e=>set('generation','poseQualityMode',e.target.value)} helperText={POSE_QUALITY_MODES.find(m=>m.value===form.generation.poseQualityMode)?.description}>{POSE_QUALITY_MODES.map(m=><MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>)}</TextField>}
+    </Box>
+    {Object.hasOwn(doc.settings.generation,'poseQualityMode')&&<Alert severity="info">Pose only: FAST and BALANCED retain mandatory technical image and provider safety validation but do not independently verify visual appearance, subject count or anatomy. STRICT performs that additional check. AI call counts exclude provider fallback attempts. Credit prices are unchanged.</Alert>}
     <Alert severity="info">Credit costs are enforced before generation. Concurrent limit counts open requests per process; daily admission cap counts mobile image requests, not Vertex billing. Premium pricing and distributed leases remain pending. Confirmed-failure refunds are available when the Credit Ledger is activated.</Alert>
    </>}
    {section==='features'&&<>

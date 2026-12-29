@@ -3,3 +3,6 @@ Settings > Application Configuration (/settings/app-config). Pull matching backe
 
 Current defaults preserve credit costs, UTC reset, R2 hard caps and environment models. Optional caps default to 0 (no additional cap). New multipart inputs are limited to 10 MiB by default. Reward claims, automatic refunds, premium pricing, purchase verification and provider fallback remain deferred, not misleading editable switches. Live build and integration testing still required.
 Run node --test scripts/app-config.test.mjs and npm run build.
+
+## Pose quality mode
+Settings > App Configuration > AI generation > Pose quality mode. BALANCED default, FAST direct image generation, STRICT mandatory independent quality verification. Expected logical model calls 2, 1 and 3 respectively (provider fallback excluded). Server controls mode; no mobile selection or price changes. The selector appears when backend config includes generation.poseQualityMode; old backend response remains supported. Save via existing revision and change-note review. FAST/BALANCED may return imperfect images because visual quality is not independently checked. Technical validation and safety are mandatory in all modes. Pull the backend changes first. Run node --test scripts/app-config.test.mjs and npm run build.
