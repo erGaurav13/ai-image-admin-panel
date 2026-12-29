@@ -9,7 +9,7 @@ export const SECTIONS=[
 export const FIELDS={
  credits:[
   ['welcome','Welcome credits',0,1000,'First UTC day free allowance, not an extra grant.'],
-  ['daily','Daily free credits',0,1000,'Existing accounts receive the new amount on their next UTC reset.'],
+  ['daily','Daily free credits',0,1000,'Only used when recurring daily grants are enabled; otherwise dormant.'],
   ['deviceDaily','Daily device credit ceiling',0,1000,'Applies across accounts on the same observed device.']
  ],
  generation:[

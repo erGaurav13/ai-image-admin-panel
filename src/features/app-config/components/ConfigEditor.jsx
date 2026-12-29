@@ -49,8 +49,10 @@ export default function ConfigEditor({initial,query,onNotice}){
    <Typography variant="h6">{info.title}</Typography><Typography variant="body2" color="text.secondary">{info.description}</Typography>
    {section==='credits'&&<>
     {toggle('credits','freeEnabled','Free credits enabled','Paid credits remain available. Device ceilings apply immediately to subsequent free debits.')}
-    <Box sx={grid}>{FIELDS.credits.map(f=>numberField('credits',f))}</Box>
-    <Alert severity="info">Reset: midnight UTC. Existing per-user overrides remain. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits await verified reward claims. Confirmed-failure refunds are handled by the Credit Ledger when activated.</Alert>
+    {Object.hasOwn(doc.settings.credits,'dailyEnabled')&&toggle('credits','dailyEnabled','Recurring daily free credits','Disabled by default. Enable explicitly to resume recurring grants, including per-user overrides. Welcome credits are independent.')}
+    <Box sx={grid}>{FIELDS.credits.filter(f=>f[0]!=='daily'||!Object.hasOwn(doc.settings.credits,'dailyEnabled')||form.credits.dailyEnabled).map(f=>numberField('credits',f))}</Box>
+    {Object.hasOwn(doc.settings.credits,'dailyEnabled')&&!form.credits.dailyEnabled&&<Alert severity="info">Daily free grants are off. Existing free credits and one-time welcome credits expire at midnight UTC; paid credits are unaffected. Per-user daily overrides are retained but ignored.</Alert>}
+    <Alert severity="info">Expiry/reset: midnight UTC. Daily grants and overrides require recurrence to be enabled on updated backends. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits await verified reward claims. Confirmed-failure refunds are handled by the Credit Ledger when activated.</Alert>
    </>}
    {section==='generation'&&<>
     <Box sx={grid}>{FIELDS.generation.map(f=>numberField('generation',f))}
