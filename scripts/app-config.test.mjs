@@ -19,3 +19,12 @@ test('pose quality mode is an audited editable setting; old backend response rem
  assert.equal(changesCount(current,setSetting(current,'generation','poseQualityMode','STRICT')),1);
  assert.throws(()=>prepareSettings(setSetting(current,'generation','poseQualityMode','invalid')),/pose quality mode/);
 });
+
+test('reward configuration validation and legacy compatibility',()=>{
+ assert.equal('rewards' in prepareSettings(settings),false);
+ const current={...settings,rewards:{enabled:false,creditsPerReward:1,dailyUserLimit:5,dailyDeviceLimit:10}};
+ assert.equal(prepareSettings(setSetting(current,'rewards','enabled',true)).rewards.enabled,true);
+ assert.equal(changesCount(current,setSetting(current,'rewards','creditsPerReward',2)),1);
+ assert.throws(()=>prepareSettings(setSetting(current,'rewards','creditsPerReward',0)),/integer/);
+ assert.throws(()=>prepareSettings(setSetting(current,'rewards','dailyUserLimit',51)),/integer/);
+});

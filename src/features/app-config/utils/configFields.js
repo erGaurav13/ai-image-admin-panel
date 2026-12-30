@@ -7,6 +7,7 @@ export const SECTIONS=[
  {key:'general',title:'General settings',description:'Public app information and prompt limits.'}
 ];
 export const FIELDS={
+ rewards:[['creditsPerReward','Credits per verified ad',1,20,'Non-expiring in-app credits.'],['dailyUserLimit','Daily rewarded ads per account',1,50,'UTC day, includes pending reservations.'],['dailyDeviceLimit','Daily rewarded ads per observed device',1,100,'Shared across accounts.']],
  credits:[
   ['welcome','Welcome credits',0,1000,'First UTC day free allowance, not an extra grant.'],
   ['daily','Daily free credits',0,1000,'Only used when recurring daily grants are enabled; otherwise dormant.'],
@@ -56,6 +57,7 @@ export function prepareSettings(input){
  const result=JSON.parse(JSON.stringify(input));
  if(Object.hasOwn(result.generation,"poseQualityMode")&&!POSE_QUALITY_MODES.some(m=>m.value===result.generation.poseQualityMode))throw Error("Select a valid pose quality mode.");
  for(const [section,fields] of Object.entries(FIELDS)){
+   if(section==='rewards'&&!Object.hasOwn(result,section))continue;
    for(const [key,label,min,max] of fields){
      const raw=result[section][key],n=Number(raw);
      if(raw===''||raw==null||!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+' must be an integer from '+min+' to '+max+'.');
@@ -63,6 +65,7 @@ export function prepareSettings(input){
      result[section][key]=n;
    }
  }
+ if(result.rewards&&typeof result.rewards.enabled!=='boolean')throw Error('Invalid rewarded ad setting.');
  const raw=result.general.maxPromptLength,n=Number(raw);
  if(raw===''||raw==null||!Number.isSafeInteger(n)||n<0||n>16000)throw Error('Maximum prompt length must be 0–16,000.');
  result.general.maxPromptLength=n;

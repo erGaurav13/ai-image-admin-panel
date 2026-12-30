@@ -52,7 +52,13 @@ export default function ConfigEditor({initial,query,onNotice}){
     {Object.hasOwn(doc.settings.credits,'dailyEnabled')&&toggle('credits','dailyEnabled','Recurring daily free credits','Disabled by default. Enable explicitly to resume recurring grants, including per-user overrides. Welcome credits are independent.')}
     <Box sx={grid}>{FIELDS.credits.filter(f=>f[0]!=='daily'||!Object.hasOwn(doc.settings.credits,'dailyEnabled')||form.credits.dailyEnabled).map(f=>numberField('credits',f))}</Box>
     {Object.hasOwn(doc.settings.credits,'dailyEnabled')&&!form.credits.dailyEnabled&&<Alert severity="info">Daily free grants are off. Existing free credits and one-time welcome credits expire at midnight UTC; paid credits are unaffected. Per-user daily overrides are retained but ignored.</Alert>}
-    <Alert severity="info">Expiry/reset: midnight UTC. Daily grants and overrides require recurrence to be enabled on updated backends. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits await verified reward claims. Confirmed-failure refunds are handled by the Credit Ledger when activated.</Alert>
+    <Alert severity="info">Expiry/reset: midnight UTC. Daily grants and overrides require recurrence to be enabled on updated backends. Welcome and daily settings do not rewrite current balances. Rewarded-ad credits require verified Google SSV. Confirmed-failure refunds are handled by the Credit Ledger when activated.</Alert>
+   </>}
+   {section==='credits'&&form.rewards&&<>
+    <Divider/><Typography variant="h6">Rewarded Ad Credits</Typography>
+    {toggle('rewards','enabled','Rewarded ad credits enabled','Enable new reward intents only after testing Google SSV. Previously authorized intents retain their promised reward.')}
+    <Box sx={grid}>{FIELDS.rewards.map(f=>numberField('rewards',f))}</Box>
+    <Alert severity={doc.capabilities?.rewardedAdCredits?'success':'info'}>{doc.capabilities?.rewardedAdCredits?'Saved reward policy and eligible placements are enabled.':'Saved reward policy or deployment/placement prerequisites are disabled.'} This indicator does not confirm live Google verification. Configure Ads Master and the server allowlist first. Rewards are permanent in-app credits, not recurring daily free grants.</Alert>
    </>}
    {section==='generation'&&<>
     <Box sx={grid}>{FIELDS.generation.map(f=>numberField('generation',f))}
@@ -63,7 +69,7 @@ export default function ConfigEditor({initial,query,onNotice}){
    </>}
    {section==='features'&&<>
     <Box sx={grid}>{FEATURE_FIELDS.map(([key,label,desc])=>toggle('features',key,label,desc))}</Box>
-    <Alert severity="info">Rewarded credit claims and subscription purchases remain unavailable pending verified transaction APIs. The Android client must fetch public configuration to hide unavailable features.</Alert>
+    <Alert severity="info">Rewarded credit claims depend on the saved SSV configuration. Subscription purchases remain unavailable pending verified transaction APIs. The Android client must fetch public configuration to hide unavailable features.</Alert>
    </>}
    {section==='media'&&<>
     {!doc.mediaAvailable&&<Alert severity="warning">R2 media is currently disabled or unavailable by environment configuration.</Alert>}

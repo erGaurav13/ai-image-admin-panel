@@ -1,7 +1,7 @@
 export const STATUSES=['RESERVED','SETTLED','REFUNDED','REVIEW'];
-export const TYPES=['OPENING','WELCOME','DAILY_RESET','PAID_EXPIRY','RESERVED','SETTLED','REFUNDED','REVIEW','ADMIN_ADJUSTMENT','ALLOWANCE_OVERRIDE'];
+export const TYPES=['OPENING','WELCOME','DAILY_RESET','PAID_EXPIRY','RESERVED','SETTLED','REFUNDED','REVIEW','ADMIN_ADJUSTMENT','ALLOWANCE_OVERRIDE','AD_REWARD'];
 export const FEATURES=['text','style','pose','edit'];
-export const BUCKETS=[['credit','Permanent paid'],['creditDay','Dated paid allowance'],['freeCreditDay','UTC free']];
+export const BUCKETS=[['credit','Permanent spendable (paid / ad rewards)'],['creditDay','Dated paid allowance'],['freeCreditDay','UTC free']];
 export const fmt=value=>value==null?'—':Number(value).toLocaleString();
 export const date=value=>value?new Date(value).toLocaleString():'—';
 export const signed=value=>Number(value)>0?'+'+fmt(value):fmt(value);
