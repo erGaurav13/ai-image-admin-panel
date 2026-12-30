@@ -58,7 +58,7 @@ export default function ConfigEditor({initial,query,onNotice}){
     <Divider/><Typography variant="h6">Rewarded Ad Credits</Typography>
     {toggle('rewards','enabled','Rewarded ad credits enabled','Enable new reward intents only after testing Google SSV. Previously authorized intents retain their promised reward.')}
     <Box sx={grid}>{FIELDS.rewards.map(f=>numberField('rewards',f))}</Box>
-    <Alert severity={doc.capabilities?.rewardedAdCredits?'success':'info'}>{doc.capabilities?.rewardedAdCredits?'Saved reward policy and eligible placements are enabled.':'Saved reward policy or deployment/placement prerequisites are disabled.'} This indicator does not confirm live Google verification. Configure Ads Master and the server allowlist first. Rewards are permanent in-app credits, not recurring daily free grants.</Alert>
+    <Alert severity={doc.capabilities?.rewardedAdCredits?'success':'info'}>{doc.capabilities?.rewardedAdCredits?'Saved reward policy and eligible placements are enabled.':'Saved reward policy or deployment/placement prerequisites are disabled.'} This indicator does not confirm live Google verification. Approve rewarded placements in Ads Master first. Rewards are permanent in-app credits, not recurring daily free grants.</Alert>
    </>}
    {section==='generation'&&<>
     <Box sx={grid}>{FIELDS.generation.map(f=>numberField('generation',f))}
