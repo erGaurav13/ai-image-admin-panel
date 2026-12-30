@@ -1,2 +1,18 @@
-import {Box,Stack,Typography,List,ListItemButton,ListItemIcon,ListItemText,Chip,Tooltip} from '@mui/material';import {NavLink} from 'react-router-dom';import {menu} from './menuConfig';import {brand} from '../../theme/theme';
-export default function Sidebar({onNavigate,collapsed=false}){return <Box sx={{width:collapsed?72:256,p:collapsed?1:2,display:'flex',flexDirection:'column',minHeight:'100%'}}><Stack direction="row" gap={1.4} alignItems="center" mb={4} px={collapsed?.5:1}><Box component="img" src="/posiv-icon.webp" alt="Posiv" sx={{width:44,height:44,borderRadius:3}}/>{!collapsed&&<Box><Typography fontWeight={800} fontSize={20}>posiv<span style={{color:brand.accent}}>.</span></Typography><Typography variant="caption" color="text.secondary">AI STUDIO / ADMIN</Typography></Box>}</Stack>{menu.map(group=><Box key={group.label} mb={2}>{!collapsed&&<Typography variant="caption" color="text.secondary" sx={{px:1.5,letterSpacing:'.08em',textTransform:'uppercase'}}>{group.label}</Typography>}<List dense>{group.items.map(([path,label,Icon])=><Tooltip key={path} title={collapsed?label:''} placement="right"><ListItemButton component={NavLink} to={path} end={path==='/'} onClick={onNavigate} sx={{borderRadius:2,mb:.5,justifyContent:collapsed?'center':'flex-start',px:collapsed?1:2,'&.active':{bgcolor:'rgba(123,44,250,.2)',color:'secondary.main'}}}><ListItemIcon sx={{minWidth:collapsed?0:34,color:'inherit'}}><Icon fontSize="small"/></ListItemIcon>{!collapsed&&<ListItemText primary={label}/>}</ListItemButton></Tooltip>)}</List></Box>)}{!collapsed&&<Box mt="auto" p={1}><Chip size="small" label="Local development" variant="outlined"/></Box>}</Box>}
+import {Box,Stack,Typography,List,ListItemButton,ListItemIcon,ListItemText,Tooltip} from '@mui/material';
+import {NavLink,useLocation} from 'react-router-dom';
+import {menu} from './menuConfig';
+import StudioMark from './StudioMark';
+export default function Sidebar({onNavigate,collapsed=false}){
+ const {pathname}=useLocation();
+ return <Box component="nav" aria-label="Studio navigation" sx={{width:collapsed?72:256,display:'flex',flexDirection:'column',minHeight:'100%'}}>
+ <Box sx={{height:60,display:'flex',alignItems:'center',justifyContent:collapsed?'center':'flex-start',px:collapsed?1:2.5,borderBottom:1,borderColor:'divider'}}><StudioMark collapsed={collapsed}/></Box>
+ <Box sx={{px:collapsed?.75:1.5,py:2,flex:1}}>
+ {menu.map(group=><Box key={group.label} mb={1.5}>{!collapsed&&<Typography variant="overline" color="text.secondary" sx={{px:1.25,display:'block',mb:.5}}>{group.label}</Typography>}
+ <List dense disablePadding>{group.items.map(([path,label,Icon])=>{
+ const selected=pathname===path||(path==='/styles'&&pathname==='/poses')||(path==='/users'&&pathname==='/users/generated-images');
+ return <Tooltip key={path} title={collapsed?label:''} placement="right"><ListItemButton component={NavLink} to={path} end onClick={onNavigate} selected={selected} aria-label={label} sx={{minHeight:36,mb:.25,px:collapsed?1:1.25,justifyContent:collapsed?'center':'flex-start',borderLeft:'2px solid transparent',color:'text.secondary','&.Mui-selected':{borderLeftColor:'secondary.main',bgcolor:'#291512',color:'text.primary'},'&.Mui-selected:hover':{bgcolor:'#33201B'},'&:hover':{color:'text.primary'}}}><ListItemIcon sx={{minWidth:collapsed?0:30,color:'inherit'}}><Icon sx={{fontSize:18}}/></ListItemIcon>{!collapsed&&<ListItemText primary={label} primaryTypographyProps={{fontSize:12.5,fontWeight:selected?600:400}}/>}</ListItemButton></Tooltip>;
+ })}</List></Box>)}
+ </Box>
+ {!collapsed&&<Box sx={{borderTop:1,borderColor:'divider',px:2.5,py:2}}><Typography variant="overline" color="text.secondary">Posiv Studio / API V2</Typography><Typography variant="caption" display="block" color="text.secondary">Operator workspace</Typography></Box>}
+ </Box>;
+}

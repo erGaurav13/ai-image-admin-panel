@@ -23,7 +23,7 @@ const imageBox={width:'100%',aspectRatio:'1',objectFit:'cover',display:'block',b
 const batchSize=100;
 const title=kind=>kind==='poses'?'Pose':'Style';
 function Section({title,children,expanded=false}) {
-  return <Accordion defaultExpanded={expanded} disableGutters sx={{border:1,borderColor:'divider',borderRadius:'10px !important',overflow:'hidden','&:before':{display:'none'}}}>
+  return <Accordion defaultExpanded={expanded} disableGutters sx={{border:1,borderColor:'divider',borderRadius:'2px !important',overflow:'hidden','&:before':{display:'none'}}}>
     <AccordionSummary expandIcon={<ExpandMore/>}><Typography fontWeight={650} variant="body2">{title}</Typography></AccordionSummary>
     <AccordionDetails><Stack gap={1.5}>{children}</Stack></AccordionDetails>
   </Accordion>;
